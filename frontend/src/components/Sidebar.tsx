@@ -124,7 +124,7 @@ export function Sidebar({
                     : "e"}
             </span>
             {CHANNEL_LABELS[c]}
-            <span className="channel-dot" />
+            <span className={`channel-dot channel-dot-${c}`} />
           </div>
         ))}
         <p className="channel-caption">Sample channels · no live connections</p>

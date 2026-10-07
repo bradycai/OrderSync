@@ -7,6 +7,10 @@ import { useAuth } from "../auth/AuthProvider";
 import { ChannelBadge } from "../components/ChannelBadge";
 import { Icon } from "../components/Icon";
 import { StatTile } from "../components/StatTile";
+import { ChartCard } from "../components/charts/ChartCard";
+import { ChannelBars } from "../components/charts/ChannelBars";
+import { FulfilmentBar } from "../components/charts/FulfilmentBar";
+import { TrendChart } from "../components/charts/TrendChart";
 import { useStore } from "../store";
 import type { View } from "../components/Sidebar";
 
@@ -38,6 +42,20 @@ export function Overview({ onNavigate }: { onNavigate: (v: View) => void }) {
   const overdueKeys = new Set(
     alerts.filter((a) => a.kind === "overdue_shipment").flatMap((a) => a.relatedOrderKeys));
   const pages = Math.max(1, Math.ceil(orderFiltered / pageSize));
+
+  // Fixed channel order: colour follows the entity, so a ranking change must
+  // not repaint the bars, and only true neighbours ever touch.
+  const orderedChannels = CHANNELS.map((channel) =>
+    stats?.byChannel.find((c) => c.channel === channel)
+    ?? { channel, label: CHANNEL_LABELS[channel], orders: 0, units: 0 });
+
+  const byStatus = stats?.byStatus ?? {};
+  const fulfilment = [
+    { key: "awaiting", label: "Awaiting shipment", value: byStatus.awaiting_shipment ?? 0, tone: "warn" as const },
+    { key: "shipped", label: "Shipped", value: byStatus.shipped ?? 0, tone: "ok" as const },
+    { key: "delivered", label: "Delivered", value: byStatus.delivered ?? 0, tone: "ok" as const },
+    { key: "canceled", label: "Canceled", value: byStatus.canceled ?? 0, tone: "muted" as const },
+  ];
 
   async function bulk(action: "archive" | "unarchive" | "delete") {
     if (!selected.length) return;
@@ -92,17 +110,29 @@ export function Overview({ onNavigate }: { onNavigate: (v: View) => void }) {
 
       <section className="tiles">
         <StatTile label="Orders shown" value={stats?.totals.active ?? orderFiltered}
+                  icon="box" trend={stats?.daily.map((d) => d.orders)}
                   note={`${stats?.totals.synced ?? 0} from sync · ${stats?.totals.archived ?? 0} archived`} />
         <StatTile label="Awaiting shipment" value={stats?.totals.awaiting ?? 0}
-                  tone={(stats?.totals.awaiting ?? 0) > 0 ? "warn" : "neutral"}
+                  icon="mail" tone={(stats?.totals.awaiting ?? 0) > 0 ? "warn" : "neutral"}
                   note={`${stats?.fulfilment.late ?? 0} past their deadline`} />
-        <StatTile label="Products running low" value={inventory.filter((r) => r.isLow || r.isShort).length}
+        <StatTile label="Products running low" icon="inventory"
+                  value={inventory.filter((r) => r.isLow || r.isShort).length}
                   tone={inventory.some((r) => r.isShort) ? "critical" : "warn"}
-                  note={shortage ? `${shortage.sku} is short` : "Available stock is healthy"} />
-        <StatTile label="Needs attention" value={alerts.length}
-                  tone={alerts.length ? "critical" : "neutral"}
-                  note={alerts.length ? "Shortages and overdue orders" : "All clear"} />
+                  note={shortage ? `${shortage.sku} is short` : "Available stock is healthy"}
+                  onClick={() => onNavigate("inventory")} />
+        <StatTile label="Needs attention" value={alerts.length} icon="attention"
+                  tone={alerts.length ? "critical" : "ok"}
+                  note={alerts.length ? "Shortages and overdue orders" : "All clear"}
+                  onClick={() => onNavigate("attention")} />
       </section>
+
+      <ChartCard
+        title="Orders per day"
+        subtitle={`Last ${stats?.windowDays ?? 30} days · sample data`}
+        table={{ head: ["Day", "Orders"],
+                 rows: (stats?.daily ?? []).map((d) => [d.day, d.orders]) }}>
+        <TrendChart points={stats?.daily ?? []} />
+      </ChartCard>
 
       <div className="insights-grid">
         {shortage && (
@@ -120,25 +150,21 @@ export function Overview({ onNavigate }: { onNavigate: (v: View) => void }) {
           </section>
         )}
 
-        <section className="channel-card">
-          <div className="orders-heading">
-            <h2 className="section-title">Orders by channel</h2>
-            <span className="sample-label">Sample data</span>
-          </div>
-          {(stats?.byChannel ?? []).map((c) => {
-            const max = Math.max(...(stats?.byChannel ?? []).map((x) => x.orders), 1);
-            return (
-              <div className="channel-row" key={c.channel}>
-                <span>{c.label}</span>
-                <span className="channel-meter" aria-hidden="true">
-                  <span style={{ width: `${(c.orders / max) * 100}%` }} />
-                </span>
-                <span className="num">{c.orders}</span>
-                <span className="count-label">orders</span>
-              </div>
-            );
-          })}
-        </section>
+        <ChartCard
+          title="Orders by channel"
+          subtitle="Fixed channel order, so a change in ranking never repaints the colours"
+          table={{ head: ["Channel", "Orders", "Units"],
+                   rows: (stats?.byChannel ?? []).map((c) => [c.label, c.orders, c.units]) }}>
+          <ChannelBars data={orderedChannels} />
+        </ChartCard>
+
+        <ChartCard
+          title="Fulfilment"
+          subtitle="Where open orders currently stand"
+          table={{ head: ["State", "Orders"],
+                   rows: fulfilment.map((f) => [f.label, f.value]) }}>
+          <FulfilmentBar segments={fulfilment} />
+        </ChartCard>
       </div>
 
       <section className="orders-panel">

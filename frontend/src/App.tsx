@@ -111,7 +111,7 @@ function Dashboard() {
           </div>
         </div>
         {error && <div className="banner banner-error">{error}</div>}
-        {loading && <div className="page"><p className="empty">Loading…</p></div>}
+        {loading && <DashboardSkeleton />}
         {!loading && (
           <div key={resetKey}>
             {view === "overview" && <Overview onNavigate={navigate} />}
@@ -144,6 +144,30 @@ function Dashboard() {
           {notice}
         </div>
       )}
+    </div>
+  );
+}
+
+/**
+ * Shapes in the places the real content will land, so the layout does not
+ * jump when data arrives. A spinner in the middle of the page tells you
+ * nothing about what is coming.
+ */
+function DashboardSkeleton() {
+  return (
+    <div className="page" aria-busy="true" aria-live="polite">
+      <span className="sr-only">Loading your workspace…</span>
+      <div className="tiles">
+        {[0, 1, 2, 3].map((i) => <div key={i} className="skeleton skeleton-tile" />)}
+      </div>
+      <div className="skeleton skeleton-card" style={{ margin: "18px 0" }} />
+      <div className="insights-grid">
+        <div className="skeleton skeleton-card" />
+        <div className="skeleton skeleton-card" />
+      </div>
+      <div style={{ marginTop: 18 }}>
+        {Array.from({ length: 6 }, (_, i) => <div key={i} className="skeleton skeleton-row" />)}
+      </div>
     </div>
   );
 }

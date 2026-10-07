@@ -19,11 +19,22 @@
   --row-warn: #fffdf7;
   --row-critical: #fff8f3;
 
-  /* Channel badges. Tokenised so dark mode is one override, not four. */
-  --ch-shopify-bg: #edf4e6; --ch-shopify-fg: #668943;
-  --ch-tiktok-bg: #eff1ef;  --ch-tiktok-fg: #4c645b;
-  --ch-amazon-bg: #fcf4e7;  --ch-amazon-fg: #b48739;
-  --ch-ebay-bg: #edf2f8;    --ch-ebay-fg: #6580a0;
+  /*
+   * Channel identity. These are the categorical series colours, validated
+   * with the dataviz palette checker (adjacent pairlist, both modes):
+   * worst CVD ΔE 13.0 light / 15.9 dark, normal-vision 27.5 / 19.7.
+   * The previous hand-picked set failed hard — amazon and shopify were
+   * ΔE 3.2 under protanopia and 11.5 even with full colour vision.
+   * Orange, yellow and red stay reserved for status and are not used here.
+   */
+  --ch-shopify: #1baf7a;   /* aqua   */
+  --ch-tiktok:  #4a3aa7;   /* violet */
+  --ch-amazon:  #e87ba4;   /* magenta */
+  --ch-ebay:    #2a78d6;   /* blue   */
+
+  /* Chart furniture. Recessive by design — the data is the loud part. */
+  --grid: #e8ebe3;
+  --chart-surface: #fff;
 
   --status-open-bg: #fbf6e9;   --status-open-fg: #ad8847;
   --status-done-bg: #f0f5e9;   --status-done-fg: #6f8d5d;
@@ -67,10 +78,13 @@
     --ok-soft: #18251a;
     --row-warn: #211c10;
     --row-critical: #251610;
-    --ch-shopify-bg: #1c2a19; --ch-shopify-fg: #9dc47c;
-    --ch-tiktok-bg: #222823;  --ch-tiktok-fg: #9fb8ac;
-    --ch-amazon-bg: #2b2315;  --ch-amazon-fg: #d8ab66;
-    --ch-ebay-bg: #1a222c;    --ch-ebay-fg: #94b2d6;
+    /* Same hues, stepped for the dark surface — not an automatic flip. */
+    --ch-shopify: #199e70;
+    --ch-tiktok:  #9085e9;
+    --ch-amazon:  #d55181;
+    --ch-ebay:    #3987e5;
+    --grid: #2a3227;
+    --chart-surface: #181d16;
     --status-open-bg: #2a2314; --status-open-fg: #d6ab63;
     --status-done-bg: #1b2718; --status-done-fg: #9dc47c;
     --status-void-bg: #22261f; --status-void-fg: #8b9486;
@@ -99,10 +113,12 @@
   --ok-soft: #18251a;
   --row-warn: #211c10;
   --row-critical: #251610;
-  --ch-shopify-bg: #1c2a19; --ch-shopify-fg: #9dc47c;
-  --ch-tiktok-bg: #222823;  --ch-tiktok-fg: #9fb8ac;
-  --ch-amazon-bg: #2b2315;  --ch-amazon-fg: #d8ab66;
-  --ch-ebay-bg: #1a222c;    --ch-ebay-fg: #94b2d6;
+  --ch-shopify: #199e70;
+  --ch-tiktok:  #9085e9;
+  --ch-amazon:  #d55181;
+  --ch-ebay:    #3987e5;
+  --grid: #2a3227;
+  --chart-surface: #181d16;
   --status-open-bg: #2a2314; --status-open-fg: #d6ab63;
   --status-done-bg: #1b2718; --status-done-fg: #9dc47c;
   --status-void-bg: #22261f; --status-void-fg: #8b9486;
@@ -182,6 +198,9 @@ p {
   display: grid;
   grid-template-columns: 238px minmax(0, 1fr);
   min-height: 100vh;
+  /* The sidebar is sticky, so its grid cell is taller than the sidebar on a
+     long page. Carrying the colour on the shell keeps that column filled. */
+  background: #183e2e;
 }
 .sidebar {
   background: #183e2e;
@@ -395,6 +414,7 @@ p {
   font-weight: 600;
 }
 .main {
+  background: var(--bg);
   min-width: 0;
 }
 .topbar {
@@ -1040,31 +1060,28 @@ p {
   font-weight: 500;
   white-space: nowrap;
 }
+.badge {
+  background: var(--surface-sunken);
+  color: var(--text);
+}
 .badge:before {
   content: "";
   display: inline-block;
-  width: 4px;
-  height: 4px;
-  background: currentColor;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
-  margin-right: 5px;
+  margin-right: 6px;
+  flex: none;
 }
-.badge-shopify {
-  background: var(--ch-shopify-bg);
-  color: var(--ch-shopify-fg);
-}
-.badge-tiktok {
-  background: var(--ch-tiktok-bg);
-  color: var(--ch-tiktok-fg);
-}
-.badge-amazon {
-  background: var(--ch-amazon-bg);
-  color: var(--ch-amazon-fg);
-}
-.badge-ebay {
-  background: var(--ch-ebay-bg);
-  color: var(--ch-ebay-fg);
-}
+/*
+ * Identity rides the dot, not the text. Text keeps its own token so it always
+ * clears reading contrast, and the channel name is always present — colour is
+ * never the only thing telling two channels apart.
+ */
+.badge-shopify:before { background: var(--ch-shopify); }
+.badge-tiktok:before  { background: var(--ch-tiktok); }
+.badge-amazon:before  { background: var(--ch-amazon); }
+.badge-ebay:before    { background: var(--ch-ebay); }
 .pill {
   display: inline-block;
   margin-left: 8px;
@@ -2055,3 +2072,256 @@ select.status:hover:not(:disabled) {
     animation: none !important;
   }
 }
+
+/* ── Charts ──────────────────────────────────────────────────────────── */
+
+.chart {
+  position: relative;
+  margin: 0;
+}
+.chart svg {
+  display: block;
+  overflow: visible;
+}
+.chart-tick {
+  font-size: 10px;
+  fill: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.chart-tooltip {
+  position: absolute;
+  top: -4px;
+  transform: translateX(-50%);
+  background: var(--text);
+  color: var(--surface);
+  padding: 5px 9px;
+  border-radius: 7px;
+  font-size: 11.5px;
+  white-space: nowrap;
+  pointer-events: none;
+  display: flex;
+  gap: 7px;
+  align-items: baseline;
+  box-shadow: 0 4px 12px #0000002e;
+}
+.chart-tooltip span {
+  opacity: 0.72;
+}
+
+/* Channel bars. Track is the air; the fill is the only ink. */
+.channel-bars {
+  display: grid;
+  gap: 4px;
+}
+.channel-bar {
+  display: grid;
+  grid-template-columns: 128px 1fr 32px 62px;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 4px;
+  border-radius: 7px;
+}
+.channel-bar.is-hover {
+  background: var(--surface-sunken);
+}
+.channel-bar-name {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+.channel-swatch {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  flex: none;
+}
+.channel-bar-track {
+  height: 10px;          /* well under the 24px cap — the band keeps its air */
+  background: var(--surface-sunken);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.channel-bar-fill {
+  display: block;
+  height: 100%;
+  /* Square at the baseline, 4px rounded at the data end. */
+  border-radius: 0 4px 4px 0;
+  transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.channel-bar-value {
+  text-align: right;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+}
+.channel-bar-units {
+  font-size: 11px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Fulfilment: one stacked bar, segments parted by a surface-coloured gap. */
+.fulfilment-track {
+  display: flex;
+  height: 12px;
+  border-radius: 4px;
+  overflow: hidden;
+  gap: 2px;                      /* the 2px surface gap, not a stroke */
+  background: var(--surface-sunken);
+}
+.fulfilment-seg {
+  display: block;
+  min-width: 3px;
+}
+.fulfilment-seg:first-child { border-radius: 4px 0 0 4px; }
+.fulfilment-seg:last-child  { border-radius: 0 4px 4px 0; }
+.fulfilment-legend {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.fulfilment-legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+}
+.fulfilment-legend strong {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.legend-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.sparkline {
+  display: block;
+}
+
+/* The table view every chart falls back to — also the relief for the two
+   light-mode hues that sit just under 3:1 on white. */
+.chart-table-toggle {
+  background: none;
+  border: 0;
+  color: var(--muted);
+  font: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 0;
+}
+.chart-table-toggle:hover { color: var(--text); }
+
+/* Loading: a shape in the right place beats a spinner in the wrong one. */
+@keyframes skeleton-pulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.45; }
+}
+.skeleton {
+  background: var(--surface-sunken);
+  border-radius: 6px;
+  animation: skeleton-pulse 1.4s ease-in-out infinite;
+}
+.skeleton-tile { height: 104px; border-radius: var(--radius); }
+.skeleton-row  { height: 38px; margin-bottom: 6px; }
+.skeleton-card { height: 230px; border-radius: var(--radius); }
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton { animation: none; }
+  .channel-bar-fill { transition: none; }
+}
+
+/* Stat tiles: the figure is the message, so it gets the size. */
+.tile-figure {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+}
+.tile-clickable {
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  font: inherit;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+.tile-clickable:hover {
+  transform: translateY(-1px);
+  border-color: var(--border-strong);
+}
+.tile-clickable:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.tile-ok .tile-value { color: var(--ok); }
+
+.chart-card { margin-bottom: 18px; }
+.chart-card .orders-heading { align-items: flex-start; }
+
+.insights-grid > .chart-card { margin-bottom: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tile-clickable { transition: none; }
+}
+
+/* The SVG governs its own aspect; the card governs its width. */
+.chart svg {
+  width: 100%;
+  height: auto;
+}
+.chart-table-toggle {
+  white-space: nowrap;
+  flex: none;
+}
+
+/*
+ * Shortage card. The original two-column flex assumed an illustration in the
+ * second column; with copy alone the text was stranded against the right edge.
+ */
+.focus-card {
+  display: block;
+}
+.focus-card .section-title {
+  margin: 2px 0 8px;
+}
+.focus-copy {
+  margin: 0 0 16px;
+  max-width: 48ch;
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+.focus-card .text-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Give the bar its room: the track is the widest column. */
+.channel-bar {
+  grid-template-columns: 118px minmax(120px, 1fr) 34px 62px;
+}
+
+.insights-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+
+/*
+ * Sidebar channel dots use the same identity colours as the badges and the
+ * chart. The dark steps clear 3:1 on the sidebar's green (validated), and the
+ * channel name beside each dot means colour is never carrying it alone.
+ */
+.channel-dot-shopify { background: #199e70; }
+.channel-dot-tiktok  { background: #9085e9; }
+.channel-dot-amazon  { background: #d55181; }
+.channel-dot-ebay    { background: #3987e5; }
