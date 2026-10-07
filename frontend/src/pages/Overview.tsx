@@ -104,7 +104,7 @@ export function Overview({ onNavigate }: { onNavigate: (v: View) => void }) {
     <div className="page overview-page">
       <header className="page-head head-with-action">
         <div>
-          <p className="eyebrow">YOUR WORKSPACE</p>
+          <p className="eyebrow workspace-pill"><span /> YOUR OPERATIONS, CONNECTED</p>
           <h1>Today at a glance</h1>
           <p className="sub">
             {alerts.length > 0
@@ -124,7 +124,7 @@ export function Overview({ onNavigate }: { onNavigate: (v: View) => void }) {
 
       <section className="start-panel" aria-labelledby="start-panel-title">
         <div className="start-panel-intro">
-          <p className="section-kicker">START HERE</p>
+          <p className="section-kicker">QUICK ACTIONS</p>
           <h2 id="start-panel-title">{alerts.length > 0 ? "Keep orders moving" : "Your queue is clear"}</h2>
           <p>
             {alerts.length > 0
@@ -134,7 +134,7 @@ export function Overview({ onNavigate }: { onNavigate: (v: View) => void }) {
         </div>
         <div className="start-steps">
           <button className="start-step" onClick={() => onNavigate("attention")}>
-            <span className="step-number">1</span>
+            <span className="step-number"><Icon name="attention" size={18} /></span>
             <span className="step-copy">
               <strong>{alerts.length > 0 ? `Resolve ${alerts.length} active issue${alerts.length === 1 ? "" : "s"}` : "Review action center"}</strong>
               <small>Shortages, late shipments, and customer-impacting work</small>
@@ -142,7 +142,7 @@ export function Overview({ onNavigate }: { onNavigate: (v: View) => void }) {
             <Icon name="arrow" size={15} />
           </button>
           <button className="start-step" onClick={() => onNavigate("inventory")}>
-            <span className="step-number">2</span>
+            <span className="step-number"><Icon name="inventory" size={18} /></span>
             <span className="step-copy">
               <strong>Check products & inventory</strong>
               <small>See what is available and confirm product matches</small>
@@ -150,7 +150,7 @@ export function Overview({ onNavigate }: { onNavigate: (v: View) => void }) {
             <Icon name="arrow" size={15} />
           </button>
           <button className="start-step" onClick={() => onNavigate("intake")}>
-            <span className="step-number">3</span>
+            <span className="step-number"><Icon name="mail" size={18} /></span>
             <span className="step-copy">
               <strong>Add an order</strong>
               <small>Paste a marketplace email and review it before saving</small>

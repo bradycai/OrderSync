@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { BrandMark } from "./BrandMark";
 
 /** Shared responsive sign-in and registration layout. */
 export function AuthLayout({
@@ -17,7 +18,7 @@ export function AuthLayout({
       <div className="auth-frame">
         <aside className="auth-intro">
           <div className="brand">
-            <span className="brand-mark">OS</span>
+            <BrandMark />
             <div className="brand-name">OrderSync</div>
           </div>
           <div className="auth-intro-copy">
@@ -34,7 +35,7 @@ export function AuthLayout({
         </aside>
         <main className="auth-card">
         <div className="brand auth-brand">
-          <span className="brand-mark">OS</span>
+          <BrandMark />
           <div>
             <div className="brand-name">OrderSync</div>
             <div className="brand-sub">Operations assistant</div>

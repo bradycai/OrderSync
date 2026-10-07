@@ -2,6 +2,7 @@ import { CHANNELS, CHANNEL_LABELS, ROLE_LABELS, type Channel } from "@orderwatch
 import { useAuth } from "../auth/AuthProvider";
 import { useStore } from "../store";
 import { Icon } from "./Icon";
+import { BrandMark } from "./BrandMark";
 import { Menu, MenuItem, MenuLabel, MenuSeparator } from "./Menu";
 
 export type View =
@@ -67,7 +68,7 @@ export function Sidebar({
       <header className="rail-header">
         <a className="brand" href="#overview" aria-label="OrderSync overview"
            onClick={(e) => { e.preventDefault(); onNavigate("overview"); }}>
-          <span className="brand-mark"><Icon name="inventory" size={22} /></span>
+          <BrandMark />
           <span className="brand-name">OrderSync<span className="brand-dot">.</span></span>
         </a>
         <button className="rail-icon-button" onClick={onToggle}

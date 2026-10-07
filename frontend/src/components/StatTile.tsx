@@ -24,7 +24,7 @@ export function StatTile({
          {...(onClick ? { onClick, type: "button" as const } : {})}>
       <div className="tile-top">
         <span className="tile-label">{label}</span>
-        {icon && <Icon name={icon} size={15} />}
+        {icon && <span className="tile-icon"><Icon name={icon} size={18} /></span>}
       </div>
       <div className="tile-figure">
         <span className="tile-value">{value}</span>

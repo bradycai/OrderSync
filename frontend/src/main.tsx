@@ -5,6 +5,7 @@ import { AuthProvider } from "./auth/AuthProvider";
 import "./styles.css";
 import "./components/Sidebar.css";
 import "./layout.css";
+import "./design.css";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
