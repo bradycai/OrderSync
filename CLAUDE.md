@@ -165,6 +165,13 @@ Tests must not call the live model: set `ANTHROPIC_API_KEY=""` and point
 
 ## Careful with
 
+- Preserve the user's local owner account (`brady@example.com`). Do not delete,
+  disable, demote, or change its password unless the user explicitly requests it.
+  Its initial local credentials live in ignored `.env.local`; never print or
+  commit that file. Local startup creates the account only if missing.
+- Test runs must use `ordersync_test`, never `ordersync_dev`. The test launcher
+  sets its database and disables live AI before application imports.
+
 - The root `.env` holds a **real API key**. Never print it, commit it, or run
   something that spends credits without saying so first.
 - `ordersync_dev` holds real accounts and password hashes. Experiments go

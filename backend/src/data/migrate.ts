@@ -54,5 +54,9 @@ export async function migrate(log: (m: string) => void = console.log): Promise<s
 
 /** Drops and recreates everything. Test helper — never call it from a route. */
 export async function resetSchema(db: Queryable = pool): Promise<void> {
+  const { rows } = await db.query<{ database: string }>("SELECT current_database() AS database");
+  if (rows[0]?.database !== "ordersync_test") {
+    throw new Error("Schema reset is restricted to ordersync_test. Development accounts must be preserved.");
+  }
   await db.query("DROP SCHEMA public CASCADE; CREATE SCHEMA public;");
 }

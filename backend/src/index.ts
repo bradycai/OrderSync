@@ -12,6 +12,7 @@ import { migrate } from "./data/migrate";
 import { closePool, databaseUrl, pool } from "./data/pool";
 import { seedIfEmpty } from "./data/seed";
 import { countUsers } from "./data/users";
+import { ensureLocalOwner } from "./data/localOwner";
 import { requestLogger } from "./http/logger";
 import { actionsRouter } from "./routes/actions";
 import { adminRouter } from "./routes/admin";
@@ -91,6 +92,7 @@ export function createApp() {
 /** Boot sequence: schema first, then seed, then listen, then schedule. */
 export async function start() {
   await migrate();
+  await ensureLocalOwner();
   const seeded = await seedIfEmpty();
 
   const app = createApp();
