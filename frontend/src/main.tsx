@@ -3,6 +3,8 @@ import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import { AuthProvider } from "./auth/AuthProvider";
 import "./styles.css";
+import "./components/Sidebar.css";
+import "./layout.css";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

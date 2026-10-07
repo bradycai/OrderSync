@@ -48,7 +48,16 @@ export function App() {
 }
 
 function Dashboard() {
-  const [view, setView] = useState<View>("overview");
+  const readView = (): View => {
+    const candidate = window.location.hash.slice(1);
+    return Object.hasOwn(titles, candidate) ? candidate as View : "overview";
+  };
+  const [view, setView] = useState<View>(readView);
+  useEffect(() => {
+    const restore = () => { setView(readView()); window.scrollTo({ top: 0 }); };
+    window.addEventListener("hashchange", restore);
+    return () => window.removeEventListener("hashchange", restore);
+  }, []);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
     try { return localStorage.getItem("orderwatch.sidebarCollapsed") === "true"; }
     catch { return false; }
@@ -69,11 +78,14 @@ function Dashboard() {
     return () => window.clearTimeout(timer);
   }, [notice]);
   const navigate = (next: View) => {
+    window.location.hash = next;
     setView(next);
+    if (window.matchMedia("(max-width: 680px)").matches) setSidebarCollapsed(true);
     window.scrollTo({ top: 0 });
   };
   return (
     <div className={`shell${sidebarCollapsed ? " shell-sidebar-collapsed" : ""}`}>
+      <a className="skip-link" href="#main-content" onClick={e => { e.preventDefault(); document.getElementById("main-content")?.focus(); }}>Skip to content</a>
       <Sidebar
         collapsed={sidebarCollapsed}
         onToggle={toggleSidebar}
@@ -90,7 +102,7 @@ function Dashboard() {
           }
         }}
       />
-      <main className="main" id="main-content">
+      <main className="main" id="main-content" tabIndex={-1}>
         <div className="topbar">
           <div className="breadcrumb">
             Workspace <span>/</span> <strong>{titles[view]}</strong>
@@ -102,6 +114,7 @@ function Dashboard() {
             </span>
             <span className="topbar-date">
               <Icon name="calendar" size={15} />
+              Demo date ·{" "}
               {now.toLocaleDateString("en-US", {
                 month: "short",
                 day: "numeric",

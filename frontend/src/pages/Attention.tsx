@@ -33,6 +33,9 @@ export function Attention() {
   const [error, setError] = useState<string | null>(null);
   const [outcome, setOutcome] = useState<string | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
+  const [priority, setPriority] = useState<"all" | "critical" | "warning">("all");
+  const visibleAlerts = alerts.filter(a => priority === "all" || a.severity === priority)
+    .sort((a, b) => Number(b.severity === "critical") - Number(a.severity === "critical"));
 
   useEffect(() => {
     if (open) dialog.current?.showModal();
@@ -92,17 +95,26 @@ export function Attention() {
         <h1>Action center</h1>
         <p className="sub">
           Start with the issues that can affect customers, fulfillment, or stock.
-          Every suggested message is editable and simulated until you approve it.
+          Review suggested messages before approval. All sends remain simulated.
         </p>
       </header>
 
       <WarningAssistant />
+      <div className="view-switch" role="group" aria-label="Filter issues by priority">
+        {(["all", "critical", "warning"] as const).map(value => <button key={value}
+          className={priority === value ? "active" : ""} aria-pressed={priority === value}
+          onClick={() => setPriority(value)}>
+          {value === "all" ? "All issues" : value === "critical" ? "Critical" : "Warnings"}
+          {" · "}{value === "all" ? alerts.length : alerts.filter(a => a.severity === value).length}
+        </button>)}
+      </div>
+      {alerts.length > 0 && visibleAlerts.length === 0 && <p className="empty">No issues at this priority.</p>}
 
       {alerts.length === 0 && (
         <p className="empty">No active alerts. AI-handled warnings appear in resolved history below.</p>
       )}
 
-      {alerts.map((a) => {
+      {visibleAlerts.map((a) => {
         const done = actions.find(
           (x) => x.alertId === a.id && x.status === "approved_simulated" && !x.automation,
         );

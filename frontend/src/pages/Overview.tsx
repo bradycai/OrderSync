@@ -39,6 +39,9 @@ export function Overview({ onNavigate }: { onNavigate: (v: View) => void }) {
   const { can } = useAuth();
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
+  const [section, setSection] = useState<"orders" | "analytics">("orders");
+  const hasFilters = filters.channel !== "all" || filters.status !== "all" || filters.include !== "active" || !!filters.q;
+  const clearFilters = () => setFilters({ channel: "all", status: "all", include: "active", q: "" });
 
   const shortage = inventory.find((r) => r.isShort);
   const overdueKeys = new Set(
@@ -106,7 +109,7 @@ export function Overview({ onNavigate }: { onNavigate: (v: View) => void }) {
           <p className="sub">
             {alerts.length > 0
               ? `${alerts.length} item${alerts.length === 1 ? "" : "s"} need your attention before you ship.`
-              : "Your orders, stock, and sales channels are in good shape."}
+              : "No active alerts. Review your orders and inventory below."}
           </p>
         </div>
         <div className="dashboard-actions">
@@ -160,9 +163,11 @@ export function Overview({ onNavigate }: { onNavigate: (v: View) => void }) {
       <section className="tiles">
         <StatTile label="Active orders" value={stats?.totals.active ?? orderFiltered}
                   icon="box" trend={stats?.daily.map((d) => d.orders)}
+                  onClick={() => { clearFilters(); setSection("orders"); }}
                   note={`${stats?.totals.synced ?? 0} synced · ${stats?.totals.archived ?? 0} archived`} />
         <StatTile label="Awaiting shipment" value={stats?.totals.awaiting ?? 0}
                   icon="mail" tone={(stats?.totals.awaiting ?? 0) > 0 ? "warn" : "neutral"}
+                  onClick={() => { setFilters({ channel: "all", status: "awaiting_shipment", include: "active", q: "" }); setSection("orders"); }}
                   note={`${stats?.fulfilment.late ?? 0} past their deadline`} />
         <StatTile label="Low-stock products" icon="inventory"
                   value={inventory.filter((r) => r.isLow || r.isShort).length}
@@ -175,6 +180,11 @@ export function Overview({ onNavigate }: { onNavigate: (v: View) => void }) {
                   onClick={() => onNavigate("attention")} />
       </section>
 
+      <div className="view-switch" role="group" aria-label="Dashboard view">
+        <button className={section === "orders" ? "active" : ""} aria-pressed={section === "orders"} onClick={() => setSection("orders")}>Orders</button>
+        <button className={section === "analytics" ? "active" : ""} aria-pressed={section === "analytics"} onClick={() => setSection("analytics")}>Analytics</button>
+      </div>
+      {section === "analytics" && <>
       <div className="dashboard-section-heading">
         <div>
           <p className="section-kicker">PERFORMANCE</p>
@@ -183,14 +193,14 @@ export function Overview({ onNavigate }: { onNavigate: (v: View) => void }) {
         <span className="fine">Across every sales channel</span>
       </div>
       <section className="tiles performance-tiles">
-        <StatTile label="Sales revenue" icon="spark"
+        <StatTile label="Estimated order value" icon="spark"
                   value={money(stats?.totals.revenue_cents ?? 0)}
                   trend={stats?.daily.map((d) => d.revenueCents)}
                   note="Catalog price × units, excluding canceled" />
         <StatTile label="Average order value" icon="box"
                   value={money(stats?.totals.aovCents ?? 0)}
                   note={`${stats?.totals.customers ?? 0} distinct customers`} />
-        <StatTile label="Shipped on time" value={`${stats?.fulfilment.onTimeRate ?? 100}%`}
+        <StatTile label="Orders within deadline" value={`${stats?.fulfilment.onTimeRate ?? 100}%`}
                   icon="check"
                   tone={(stats?.fulfilment.onTimeRate ?? 100) < 80 ? "warn" : "ok"}
                   note={`${stats?.fulfilment.late ?? 0} of ${(stats?.fulfilment.late ?? 0) + (stats?.fulfilment.on_time ?? 0) + (stats?.fulfilment.shipped ?? 0)} past deadline`} />
@@ -226,7 +236,7 @@ export function Overview({ onNavigate }: { onNavigate: (v: View) => void }) {
 
         <ChartCard
           title="Orders by channel"
-          subtitle="Fixed channel order, so a change in ranking never repaints the colours"
+          subtitle="Order volume across your sales channels"
           table={{ head: ["Channel", "Orders", "Units"],
                    rows: (stats?.byChannel ?? []).map((c) => [c.label, c.orders, c.units]) }}>
           <ChannelBars data={orderedChannels} />
@@ -249,7 +259,8 @@ export function Overview({ onNavigate }: { onNavigate: (v: View) => void }) {
         </ChartCard>
       </div>
 
-      <section className="orders-panel">
+      </>}
+      {section === "orders" && <section className="orders-panel">
         <div className="orders-heading">
           <div>
             <h2 className="section-title">Order queue <span className="count-label">{orderFiltered}</span></h2>
@@ -269,21 +280,25 @@ export function Overview({ onNavigate }: { onNavigate: (v: View) => void }) {
             <button key={c} className={filters.channel === c ? "chip active" : "chip"}
                     onClick={() => setFilters({ channel: c })}>{CHANNEL_LABELS[c]}</button>
           ))}
-          <select className="status-filter" value={filters.status}
+          <select className="status-filter" aria-label="Order status" value={filters.status}
                   onChange={(e) => setFilters({ status: e.target.value as OrderStatus | "all" })}>
             <option value="all">All statuses</option>
             {Object.entries(STATUS_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
           </select>
-          <select className="status-filter" value={filters.include}
+          <select className="status-filter" aria-label="Archive filter" value={filters.include}
                   onChange={(e) => setFilters({ include: e.target.value as OrderFiltersInclude })}>
             <option value="active">Active</option>
             <option value="archived">Archived</option>
             <option value="all">Active + archived</option>
           </select>
-          <input className="order-search" placeholder="Search orders, customers, or products…"
+          <input className="order-search" aria-label="Search orders" placeholder="Search orders, customers, or products…"
                  value={filters.q} onChange={(e) => setFilters({ q: e.target.value })} />
         </div>
 
+        {hasFilters && <div className="filter-summary">
+          <span>{orderFiltered} matching orders{filters.channel !== "all" ? ` · ${CHANNEL_LABELS[filters.channel]}` : ""}{filters.status !== "all" ? ` · ${STATUS_LABEL[filters.status]}` : ""}</span>
+          <button className="text-button" onClick={clearFilters}>Clear all filters</button>
+        </div>}
         {selected.length > 0 && (
           <div className="bulk-bar" role="status">
             <span>{selected.length} selected</span>
@@ -352,7 +367,10 @@ export function Overview({ onNavigate }: { onNavigate: (v: View) => void }) {
                 );
               })}
               {!loading && orders.length === 0 && (
-                <tr><td colSpan={10} className="empty">No orders match that filter.</td></tr>
+                <tr><td colSpan={10} className="empty">
+                  <p>{hasFilters ? "No orders match your filters." : "Your order queue is empty."}</p>
+                  <button className="btn" onClick={hasFilters ? clearFilters : () => onNavigate("intake")}>{hasFilters ? "Clear filters" : "Add your first order"}</button>
+                </td></tr>
               )}
             </tbody>
           </table>
@@ -371,7 +389,7 @@ export function Overview({ onNavigate }: { onNavigate: (v: View) => void }) {
             </span>
           )}
         </div>
-      </section>
+      </section>}
     </div>
   );
 }

@@ -169,7 +169,7 @@ export function Intake({ onNavigate }: { onNavigate: (v: View) => void }) {
             Repeated notifications update the existing order. Uncertain product
             matches stay pending until you confirm them.
           </p>
-          <span className="pill pill-demo">FRONTEND DEMO READY</span>
+          <span className="pill pill-demo">Review before importing</span>
         </aside>
       </div>
 

@@ -1,11 +1,8 @@
-import { useState } from "react";
 import { CHANNELS, CHANNEL_LABELS, ROLE_LABELS, type Channel } from "@orderwatch/shared";
 import { useAuth } from "../auth/AuthProvider";
-import { money } from "../lib/money";
 import { useStore } from "../store";
-import { Icon, type IconName } from "./Icon";
+import { Icon } from "./Icon";
 import { Menu, MenuItem, MenuLabel, MenuSeparator } from "./Menu";
-import "./Sidebar.css";
 
 export type View =
   | "overview" | "inventory" | "intake" | "attention"
@@ -22,11 +19,6 @@ const NAV: { id: View; label: string; admin?: boolean; group: "work" | "manage" 
   { id: "admin", label: "Admin", admin: true, group: "manage" },
 ];
 
-const THEMES: { value: "system" | "light" | "dark"; icon: IconName; label: string }[] = [
-  { value: "system", icon: "monitor", label: "Match system" },
-  { value: "light", icon: "sun", label: "Light" },
-  { value: "dark", icon: "moon", label: "Dark" },
-];
 
 export function Sidebar({
   view, onNavigate, onReset, collapsed, onToggle,
@@ -38,8 +30,7 @@ export function Sidebar({
   onReset: () => void;
 }) {
   const { alerts, stats, filters, setFilters } = useStore();
-  const { signOut, user, can, preferences, setPreferences } = useAuth();
-  const [openChannel, setOpenChannel] = useState<Channel | null>(null);
+  const { signOut, user, can } = useAuth();
 
   const visible = NAV.filter((item) => !item.admin || can("admin"));
   const initials = (user?.name ?? "?").split(" ").map((p) => p[0]).slice(0, 2).join("").toUpperCase();
@@ -55,6 +46,7 @@ export function Sidebar({
       <li key={item.id}>
         <button
           className={`nav-item ${view === item.id ? "active" : ""}`}
+          aria-label={item.label}
           title={collapsed ? item.label : undefined}
           aria-current={view === item.id ? "page" : undefined}
           onClick={() => onNavigate(item.id)}
@@ -84,9 +76,7 @@ export function Sidebar({
                 aria-expanded={!collapsed} aria-controls="sidebar-navigation">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                strokeWidth="1.8" aria-hidden="true">
-            <rect x="3" y="4" width="18" height="16" rx="3" />
-            <path d="M9 4v16" />
-            <path d={collapsed ? "m13 9 3 3-3 3" : "m16 9-3 3 3 3"} />
+            <path d={collapsed ? "m9 6 6 6-6 6" : "m15 6-6 6 6 6"} />
           </svg>
         </button>
       </header>
@@ -94,10 +84,10 @@ export function Sidebar({
       {/* The caret promised a menu; now there is one. */}
       <Menu label="Workspace menu" trigger={({ open, toggle }) => (
         <button className="workspace" data-menu-trigger onClick={toggle}
-                aria-haspopup="menu" aria-expanded={open}>
+                aria-label={`Account: ${user?.name ?? "Workspace"}`} aria-haspopup="menu" aria-expanded={open}>
           <span className="workspace-avatar">{initials}</span>
           <span className="workspace-text">
-            <strong>Studio Supply</strong>
+            <strong>{user?.name ?? "Workspace"}</strong>
             <span>{user ? ROLE_LABELS[user.role] : "Signed out"}</span>
           </span>
           <Icon name="chevron" size={14} />
@@ -107,18 +97,10 @@ export function Sidebar({
           <>
             <MenuLabel>{user?.email}</MenuLabel>
             <MenuSeparator />
-            <MenuItem icon={<Icon name="settings" size={15} />}
-                      onClick={() => { onNavigate("settings"); close(); }}>Settings</MenuItem>
-            {can("admin") && (
-              <MenuItem icon={<Icon name="admin" size={15} />}
-                        onClick={() => { onNavigate("admin"); close(); }}>Admin</MenuItem>
-            )}
             {can("admin") && (
               <MenuItem icon={<Icon name="reset" size={15} />}
                         onClick={() => { onReset(); close(); }}>Reset demo data</MenuItem>
             )}
-            <MenuItem icon={<Icon name="timing" size={15} />}
-                      onClick={() => { onNavigate("timing"); close(); }}>Performance test</MenuItem>
             <MenuSeparator />
             <MenuItem danger icon={<Icon name="arrow" size={15} />}
                       onClick={() => { void signOut(); close(); }}>Sign out</MenuItem>
@@ -129,7 +111,7 @@ export function Sidebar({
       <nav id="sidebar-navigation" aria-label="Main navigation">
         <p className="nav-label">Daily work</p>
         <ul className="nav">{renderNav("work")}</ul>
-        <p className="nav-label">Workspace</p>
+        <p className="nav-label nav-group-label">Workspace</p>
         <ul className="nav">{renderNav("manage")}</ul>
       </nav>
 
@@ -140,66 +122,22 @@ export function Sidebar({
         {CHANNELS.map((c) => {
           const figures = stats?.byChannel.find((x) => x.channel === c);
           const isFiltered = filters.channel === c;
-          const isOpen = openChannel === c;
           return (
             <div className={`rail-channel${isFiltered ? " is-filtered" : ""}`} key={c}>
               <button className="rail-channel-main" onClick={() => pickChannel(c)}
+                      aria-label={`${CHANNEL_LABELS[c]} orders`}
                       aria-pressed={isFiltered}
                       title={`Show only ${CHANNEL_LABELS[c]} orders`}>
                 <span className={`channel-dot channel-dot-${c}`} />
                 <span className="rail-channel-name">{CHANNEL_LABELS[c]}</span>
                 <span className="rail-channel-count">{figures?.orders ?? 0}</span>
               </button>
-              <button className="rail-channel-toggle"
-                      aria-expanded={isOpen}
-                      aria-label={`${isOpen ? "Hide" : "Show"} ${CHANNEL_LABELS[c]} details`}
-                      onClick={() => setOpenChannel(isOpen ? null : c)}>
-                <Icon name="chevron" size={13} />
-              </button>
-              {isOpen && (
-                <dl className="rail-channel-detail">
-                  <div><dt>Orders</dt><dd>{figures?.orders ?? 0}</dd></div>
-                  <div><dt>Units</dt><dd>{figures?.units ?? 0}</dd></div>
-                  <div><dt>Revenue</dt><dd>{money(figures?.revenueCents ?? 0, "USD", true)}</dd></div>
-                  <button className="rail-channel-link" onClick={() => onNavigate("sync")}>
-                    Connection settings <Icon name="arrow" size={12} />
-                  </button>
-                </dl>
-              )}
             </div>
           );
         })}
         <p className="channel-caption">Sample connections · no live accounts</p>
       </div>
 
-      <div className="sidebar-foot">
-        <Menu label="Theme" align="start" trigger={({ open, toggle }) => (
-          <button className="rail-action" data-menu-trigger onClick={toggle}
-                  aria-haspopup="menu" aria-expanded={open}>
-            <Icon name={THEMES.find((t) => t.value === preferences.theme)!.icon} size={16} />
-            <span className="sidebar-action-label">
-              {THEMES.find((t) => t.value === preferences.theme)!.label}
-            </span>
-          </button>
-        )}>
-          {(close) => (
-            <>
-              <MenuLabel>Appearance</MenuLabel>
-              {THEMES.map((t) => (
-                <MenuItem key={t.value} icon={<Icon name={t.icon} size={15} />}
-                          onClick={() => { void setPreferences({ theme: t.value }); close(); }}>
-                  {t.label}{preferences.theme === t.value ? " ✓" : ""}
-                </MenuItem>
-              ))}
-            </>
-          )}
-        </Menu>
-
-        <button className="rail-action" onClick={() => onNavigate("settings")}>
-          <Icon name="settings" size={16} />
-          <span className="sidebar-action-label">Settings</span>
-        </button>
-      </div>
     </aside>
   );
 }

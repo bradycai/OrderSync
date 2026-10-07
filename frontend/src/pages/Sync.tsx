@@ -59,10 +59,9 @@ export function Sync() {
       <header className="page-head head-with-action">
         <div>
           <p className="eyebrow">Sync</p>
-          <h1>Channel sync</h1>
+          <h1>Connections</h1>
           <p className="sub">
-            Incremental pulls per channel, deduped by the same channel + order ID rule
-            the email import uses.
+            Manage order imports from each sales channel. Repeated orders are updated automatically.
           </p>
         </div>
         {can("admin") && (
@@ -74,9 +73,7 @@ export function Sync() {
 
       <div className="callout callout-warn">
         <strong>Sample connectors.</strong> No marketplace account is contacted and no
-        credentials are configured — orders are generated locally so the pipeline can be
-        exercised end to end. Each connector is one file implementing one interface, so a
-        real Shopify or eBay client drops into the same engine.
+        credentials are configured. Syncing imports sample orders into this workspace.
       </div>
 
       {error && <p className="error" role="alert">{error}</p>}
