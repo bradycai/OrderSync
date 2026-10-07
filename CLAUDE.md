@@ -34,6 +34,22 @@ Run `npm run typecheck && npm test` before claiming anything works. Tests need
 `ordersync_test` to exist; they drop and recreate its schema on every run, so
 never point `DATABASE_URL` at a database you care about while testing.
 
+## Committing
+
+**Commit each finished piece of work without being asked.** Do not leave
+completed work sitting in the working tree waiting for permission.
+
+"Finished" means the change is coherent and verified — `npm run typecheck` is
+clean and `npm test` is green. It does not mean "a file was written". Work in
+progress, a half-ported module, or a failing suite is not a commit; finish it
+or say what is blocked.
+
+- One commit per logical change, not one per file.
+- Write a real message: what changed and why, not a file list.
+- Screen the diff for `.env`, database files and key material first.
+- **Commit only. Do not push** unless asked — pushing is outward-facing and
+  stays an explicit decision.
+
 ## Layout
 
 Three npm workspaces. `shared` is the contract between the other two.
