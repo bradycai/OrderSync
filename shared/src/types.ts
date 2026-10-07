@@ -22,6 +22,8 @@ export interface Product {
   size: string;
   /** Physical units on hand before any order commitments are applied. */
   startingStock: number;
+  /** Unit price in minor units (cents). Integer so money is never a float. */
+  priceCents: number;
 }
 
 /**

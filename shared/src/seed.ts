@@ -17,12 +17,12 @@ const day = (offset: number, hour = 17) => {
 
 /** Small clothing catalog. SAMPLE DATA. */
 export const SEED_PRODUCTS: Product[] = [
-  { sku: "HOODIE-BLK-M", title: "Heavyweight Hoodie", color: "Black", size: "M", startingStock: 5 },
-  { sku: "HOODIE-BLK-L", title: "Heavyweight Hoodie", color: "Black", size: "L", startingStock: 12 },
-  { sku: "HOODIE-OAT-M", title: "Heavyweight Hoodie", color: "Oatmeal", size: "M", startingStock: 8 },
-  { sku: "TEE-WHT-S", title: "Boxy Tee", color: "White", size: "S", startingStock: 24 },
-  { sku: "TEE-WHT-M", title: "Boxy Tee", color: "White", size: "M", startingStock: 3 },
-  { sku: "CAP-NVY-OS", title: "Corduroy Cap", color: "Navy", size: "OS", startingStock: 16 },
+  { sku: "HOODIE-BLK-M", priceCents: 8800, title: "Heavyweight Hoodie", color: "Black", size: "M", startingStock: 5 },
+  { sku: "HOODIE-BLK-L", priceCents: 8800, title: "Heavyweight Hoodie", color: "Black", size: "L", startingStock: 12 },
+  { sku: "HOODIE-OAT-M", priceCents: 9200, title: "Heavyweight Hoodie", color: "Oatmeal", size: "M", startingStock: 8 },
+  { sku: "TEE-WHT-S", priceCents: 3200, title: "Boxy Tee", color: "White", size: "S", startingStock: 24 },
+  { sku: "TEE-WHT-M", priceCents: 3200, title: "Boxy Tee", color: "White", size: "M", startingStock: 3 },
+  { sku: "CAP-NVY-OS", priceCents: 2800, title: "Corduroy Cap", color: "Navy", size: "OS", startingStock: 16 },
 ];
 
 /**

@@ -1,128 +1,126 @@
 :root {
-  --bg: #f7f8f4;
-  --surface: #fff;
-  --surface-raised: #fff;
-  --surface-sunken: #f1f3ed;
-  --border: #e5e8e0;
-  --border-strong: #d3d8cc;
-  --text: #24342b;
-  --muted: #7a8278;
-  --accent: #245b40;
-  --accent-soft: #eaf1e8;
-  --accent-contrast: #fff;
-  --warn: #98712d;
-  --warn-soft: #fcf6e8;
-  --critical: #b36143;
-  --critical-soft: #fbefe8;
-  --ok: #387652;
-  --ok-soft: #f0f5e9;
-  --row-warn: #fffdf7;
-  --row-critical: #fff8f3;
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-sunken: #f1f3f6;
+  --border: #e4e7ec;
+  --border-strong: #cdd3dc;
+  --text: #15181e;
+  --muted: #667085;
 
   /*
-   * Channel identity. These are the categorical series colours, validated
-   * with the dataviz palette checker (adjacent pairlist, both modes):
-   * worst CVD ΔE 13.0 light / 15.9 dark, normal-vision 27.5 / 19.7.
-   * The previous hand-picked set failed hard — amazon and shopify were
-   * ΔE 3.2 under protanopia and 11.5 even with full colour vision.
-   * Orange, yellow and red stay reserved for status and are not used here.
+   * The chrome is monochrome on purpose. Channel identity already owns four
+   * hues and status owns amber/red, which leaves no hue free for a brand
+   * accent that would not be mistaken for data. Ink chrome sidesteps that
+   * entirely and lets the only colour on screen mean something.
    */
-  --ch-shopify: #1baf7a;   /* aqua   */
-  --ch-tiktok:  #4a3aa7;   /* violet */
-  --ch-amazon:  #e87ba4;   /* magenta */
-  --ch-ebay:    #2a78d6;   /* blue   */
+  --accent: #1f2430;
+  --accent-soft: #eef0f4;
+  --accent-contrast: #ffffff;
 
-  /* Chart furniture. Recessive by design — the data is the loud part. */
-  --grid: #e8ebe3;
-  --chart-surface: #fff;
+  --warn: #8a5e14;
+  --warn-soft: #fdf4e3;
+  --critical: #b42318;
+  --critical-soft: #fdecea;
+  --ok: #1b7a53;
+  --ok-soft: #e9f5ee;
+  --row-warn: #fffbf2;
+  --row-critical: #fff6f5;
 
-  --status-open-bg: #fbf6e9;   --status-open-fg: #ad8847;
-  --status-done-bg: #f0f5e9;   --status-done-fg: #6f8d5d;
-  --status-void-bg: #f2f3ef;   --status-void-fg: #93988d;
+  /* Channel identity — validated, unchanged by the chrome recolour. */
+  --ch-shopify: #1baf7a;
+  --ch-tiktok:  #4a3aa7;
+  --ch-amazon:  #e87ba4;
+  --ch-ebay:    #2a78d6;
+
+  --grid: #e7eaf0;
+  --chart-surface: #ffffff;
+
+  /* The sidebar is the same ink in both themes. */
+  --rail: #14161b;
+  --rail-text: #c3c8d2;
+  --rail-text-strong: #ffffff;
+  --rail-border: #ffffff1f;
+  --rail-hover: #ffffff0f;
+  --rail-active: #ffffff17;
 
   --radius: 12px;
-  --shadow: 0 2px 4px #20342603;
+  --shadow: 0 1px 2px #1015231f, 0 1px 3px #10152314;
   font-synthesis: none;
   color-scheme: light;
 }
 
-/*
- * Dark theme.
- *
- * Applied two ways: `data-theme="dark"` for an explicit choice, and the media
- * query for "match my system" — guarded by :not([data-theme]) so an explicit
- * light choice is never overridden by the OS.
- *
- * Surfaces are lifted rather than inverted (near-black backgrounds with a
- * slightly lighter card) and the accent is brightened, because the light
- * accent fails contrast on a dark surface.
- */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #11150f;
-    --surface: #181d16;
-    --surface-raised: #1e241c;
-    --surface-sunken: #131811;
-    --border: #2a3227;
-    --border-strong: #3a4536;
-    --text: #e4ebe0;
-    --muted: #96a192;
-    --accent: #7fba8f;
-    --accent-soft: #1d2b22;
-    --accent-contrast: #0e1410;
-    --warn: #d9b068;
-    --warn-soft: #2b2415;
-    --critical: #e09277;
-    --critical-soft: #2e1c15;
-    --ok: #7fba8f;
-    --ok-soft: #18251a;
-    --row-warn: #211c10;
-    --row-critical: #251610;
-    /* Same hues, stepped for the dark surface — not an automatic flip. */
-    --ch-shopify: #199e70;
-    --ch-tiktok:  #9085e9;
-    --ch-amazon:  #d55181;
-    --ch-ebay:    #3987e5;
-    --grid: #2a3227;
-    --chart-surface: #181d16;
-    --status-open-bg: #2a2314; --status-open-fg: #d6ab63;
-    --status-done-bg: #1b2718; --status-done-fg: #9dc47c;
-    --status-void-bg: #22261f; --status-void-fg: #8b9486;
-    --shadow: 0 2px 6px #00000050;
-    color-scheme: dark;
-  }
-}
-
-:root[data-theme="dark"] {
-  --bg: #11150f;
-  --surface: #181d16;
-  --surface-raised: #1e241c;
-  --surface-sunken: #131811;
-  --border: #2a3227;
-  --border-strong: #3a4536;
-  --text: #e4ebe0;
-  --muted: #96a192;
-  --accent: #7fba8f;
-  --accent-soft: #1d2b22;
-  --accent-contrast: #0e1410;
-  --warn: #d9b068;
-  --warn-soft: #2b2415;
-  --critical: #e09277;
-  --critical-soft: #2e1c15;
-  --ok: #7fba8f;
-  --ok-soft: #18251a;
-  --row-warn: #211c10;
-  --row-critical: #251610;
+  --bg: #0e1015;
+  --surface: #16191f;
+  --surface-raised: #1c2028;
+  --surface-sunken: #121419;
+  --border: #272b34;
+  --border-strong: #3a404b;
+  --text: #e6e9ef;
+  --muted: #98a1b0;
+  --accent: #e8ebf1;
+  --accent-soft: #1e232c;
+  --accent-contrast: #14161b;
+  --warn: #d9a94f;
+  --warn-soft: #2a2315;
+  --critical: #e8907f;
+  --critical-soft: #2d1a16;
+  --ok: #5cbf8c;
+  --ok-soft: #1a1c21;
+  --row-warn: #1f1b11;
+  --row-critical: #231512;
   --ch-shopify: #199e70;
   --ch-tiktok:  #9085e9;
   --ch-amazon:  #d55181;
   --ch-ebay:    #3987e5;
-  --grid: #2a3227;
-  --chart-surface: #181d16;
-  --status-open-bg: #2a2314; --status-open-fg: #d6ab63;
-  --status-done-bg: #1b2718; --status-done-fg: #9dc47c;
-  --status-void-bg: #22261f; --status-void-fg: #8b9486;
-  --shadow: 0 2px 6px #00000050;
+  --grid: #272b34;
+  --chart-surface: #16191f;
+  --rail: #0b0d11;
+  --rail-text: #a9b1bf;
+  --rail-text-strong: #ffffff;
+  --rail-border: #ffffff17;
+  --rail-hover: #ffffff0d;
+  --rail-active: #ffffff14;
+  --shadow: 0 2px 6px #00000059;
+  color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #0e1015;
+  --surface: #16191f;
+  --surface-raised: #1c2028;
+  --surface-sunken: #121419;
+  --border: #272b34;
+  --border-strong: #3a404b;
+  --text: #e6e9ef;
+  --muted: #98a1b0;
+  --accent: #e8ebf1;
+  --accent-soft: #1e232c;
+  --accent-contrast: #14161b;
+  --warn: #d9a94f;
+  --warn-soft: #2a2315;
+  --critical: #e8907f;
+  --critical-soft: #2d1a16;
+  --ok: #5cbf8c;
+  --ok-soft: #1a1c21;
+  --row-warn: #1f1b11;
+  --row-critical: #231512;
+  --ch-shopify: #199e70;
+  --ch-tiktok:  #9085e9;
+  --ch-amazon:  #d55181;
+  --ch-ebay:    #3987e5;
+  --grid: #272b34;
+  --chart-surface: #16191f;
+  --rail: #0b0d11;
+  --rail-text: #a9b1bf;
+  --rail-text-strong: #ffffff;
+  --rail-border: #ffffff17;
+  --rail-hover: #ffffff0d;
+  --rail-active: #ffffff14;
+  --shadow: 0 2px 6px #00000059;
   color-scheme: dark;
 }
 
@@ -179,7 +177,7 @@ a:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 3px solid #92b485;
+  outline: 3px solid #9298a7;
   outline-offset: 3px;
 }
 button svg {
@@ -200,11 +198,11 @@ p {
   min-height: 100vh;
   /* The sidebar is sticky, so its grid cell is taller than the sidebar on a
      long page. Carrying the colour on the shell keeps that column filled. */
-  background: #183e2e;
+  background: var(--rail);
 }
 .sidebar {
-  background: #183e2e;
-  color: #c0cfbf;
+  background: var(--rail);
+  color: var(--rail-text);
   padding: 31px 19px 0;
   display: flex;
   flex-direction: column;
@@ -225,7 +223,7 @@ p {
 .brand-mark {
   display: grid;
   place-items: center;
-  color: #d4e0ae;
+  color: #c0c4ce;
 }
 .brand-name {
   font-size: 24px;
@@ -233,7 +231,7 @@ p {
   font-weight: 650;
 }
 .brand-dot {
-  color: #c8dc91;
+  color: #aeb3bf;
 }
 .workspace {
   border: 1px solid #ffffff18;
@@ -249,8 +247,8 @@ p {
   height: 32px;
   display: grid;
   place-items: center;
-  background: #d9ddc8;
-  color: #274532;
+  background: #ced1d7;
+  color: #30333c;
   border-radius: 7px;
   font:
     20px Georgia,
@@ -260,13 +258,13 @@ p {
 .profile strong {
   display: block;
   font-size: 13px;
-  color: #f2f3e9;
+  color: #ecedf0;
   font-weight: 550;
 }
 .workspace div > span,
 .profile div > span {
   font-size: 12px;
-  color: #afbdad;
+  color: #b1b4b9;
 }
 .workspace-caret {
   margin-left: auto;
@@ -275,7 +273,7 @@ p {
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 1.7px;
-  color: #a3b79e;
+  color: #a5a8b0;
   padding: 0 11px;
   margin: 0 0 12px;
 }
@@ -300,7 +298,7 @@ p {
   gap: 12px;
   background: none;
   border: 0;
-  color: #c3d0be;
+  color: #c3c5cb;
   border-radius: 7px;
   padding: 12px 13px;
   font-size: 13px;
@@ -312,8 +310,8 @@ p {
   height: 18px;
 }
 .nav-item.active {
-  background: #d9e8b8;
-  color: #233c29;
+  background: #caced6;
+  color: #2a2d35;
   font-weight: 650;
   box-shadow: 0 2px 5px #0000000a;
 }
@@ -349,11 +347,11 @@ p {
   height: 22px;
   border-radius: 5px;
   background: #ffffff10;
-  color: #d3dec7;
+  color: #cdd0d8;
 }
 .symbol-shopify {
   font-style: italic;
-  color: #b5d68b;
+  color: #a7adba;
 }
 .symbol-tiktok {
   color: #fafafa;
@@ -369,12 +367,12 @@ p {
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: #b5c58b;
+  background: #9ea4b2;
   margin-left: auto;
 }
 .channel-caption {
   font-size: 11px;
-  color: #a5b6a0;
+  color: #a6a9b0;
   margin: 12px 0 0 13px;
 }
 .sidebar-foot {
@@ -387,7 +385,7 @@ p {
   gap: 9px;
   border: 0;
   background: none;
-  color: #b9c8b4;
+  color: #babcc3;
   padding: 19px 10px;
   font-size: 12px;
   width: 100%;
@@ -407,8 +405,8 @@ p {
   place-items: center;
   width: 32px;
   height: 32px;
-  background: #b5bca0;
-  color: #294430;
+  background: #a8abb4;
+  color: #30343d;
   border-radius: 50%;
   font-size: 12px;
   font-weight: 600;
@@ -438,7 +436,7 @@ p {
   align-items: center;
 }
 .breadcrumb > span {
-  color: #bec4b9;
+  color: #bcbec1;
 }
 .breadcrumb strong {
   color: var(--muted);
@@ -467,7 +465,7 @@ p {
   display: inline-block;
   width: 5px;
   height: 5px;
-  background: #7c915d;
+  background: #6b7283;
   border-radius: 50%;
   margin-right: 7px;
 }
@@ -532,8 +530,8 @@ p {
   box-shadow: 0 2px 3px #1739270d;
 }
 .btn-primary:hover:not(:disabled) {
-  background: #184831;
-  border-color: #184831;
+  background: #2a2e36;
+  border-color: #2a2e36;
 }
 .btn-ghost {
   background: transparent;
@@ -594,7 +592,7 @@ p {
 .tile-note > span {
   height: 4px;
   width: 4px;
-  background: #8d9f7c;
+  background: #868a95;
   border-radius: 50%;
 }
 .tile-warn .tile-value {
@@ -771,10 +769,10 @@ p {
   border-radius: 9px;
 }
 .meter-shopify {
-  background: #91af73;
+  background: #848c9e;
 }
 .meter-tiktok {
-  background: #637c73;
+  background: #6a6d75;
 }
 .meter-amazon {
   background: #d9b46c;
@@ -826,7 +824,7 @@ p {
 }
 .sample-label > span {
   display: inline-block;
-  background: #98a37d;
+  background: #878d99;
   width: 4px;
   height: 4px;
   border-radius: 50%;
@@ -1212,7 +1210,7 @@ p {
 .footer-dot {
   width: 4px;
   height: 4px;
-  background: #a7b39a;
+  background: #a1a4ac;
 }
 .card {
   background: var(--surface);
@@ -1854,15 +1852,15 @@ select.search { appearance: auto; }
 .auth-intro .brand-name { font-size: 18px; letter-spacing: -.4px; }
 .auth-intro-copy { margin-top: 58px; }
 .auth-eyebrow { margin: 0 0 14px; font-size: 11px; font-weight: 650; letter-spacing: .13em; text-transform: uppercase; }
-.auth-intro .auth-eyebrow { color: #b9d4c4; }
+.auth-intro .auth-eyebrow { color: #c0c4cd; }
 .auth-intro h2 { margin: 0; font-size: clamp(32px, 3.6vw, 44px); line-height: 1.12; letter-spacing: -1.7px; font-weight: 650; }
-.auth-intro-copy > p:last-child { max-width: 34ch; margin: 22px 0 0; font-size: 15px; line-height: 1.7; color: #cfe0d5; }
+.auth-intro-copy > p:last-child { max-width: 34ch; margin: 22px 0 0; font-size: 15px; line-height: 1.7; color: #d4d6db; }
 .auth-workflow { display: grid; gap: 22px; margin: 38px 0; }
 .auth-workflow > div { display: flex; align-items: flex-start; gap: 14px; }
-.auth-workflow > div > span { flex-shrink: 0; display: grid; place-items: center; width: 29px; height: 29px; border: 1px solid #5d8a71; border-radius: 50%; color: #cfe0d5; font-size: 10px; font-variant-numeric: tabular-nums; }
+.auth-workflow > div > span { flex-shrink: 0; display: grid; place-items: center; width: 29px; height: 29px; border: 1px solid #696f7e; border-radius: 50%; color: #d4d6db; font-size: 10px; font-variant-numeric: tabular-nums; }
 .auth-workflow p { margin: 1px 0 0; font-size: 13px; font-weight: 600; }
-.auth-workflow small { display: block; margin-top: 3px; color: #cfe0d5; font-size: 12px; font-weight: 400; line-height: 1.5; }
-.auth-intro-note { margin: auto 0 0; padding-top: 24px; border-top: 1px solid #3f7357; color: #cfe0d5; font-size: 11px; }
+.auth-workflow small { display: block; margin-top: 3px; color: #d4d6db; font-size: 12px; font-weight: 400; line-height: 1.5; }
+.auth-intro-note { margin: auto 0 0; padding-top: 24px; border-top: 1px solid #4e5564; color: #d4d6db; font-size: 11px; }
 .auth-card { min-width: 0; display: flex; flex-direction: column; justify-content: center; padding: 54px 48px; }
 .auth-brand { display: none; }
 /* Shown only on narrow screens, inside the white card — .brand's sidebar white would vanish. */
@@ -1877,24 +1875,24 @@ select.search { appearance: auto; }
 .auth-form .label { font-size: 12px; font-weight: 600; color: var(--text); }
 .auth-form .input {
   width: 100%; min-width: 0; min-height: 48px;
-  padding: 12px 14px; border: 1px solid #d2d8cc; border-radius: 8px;
+  padding: 12px 14px; border: 1px solid #cfd1d5; border-radius: 8px;
   background: var(--surface); color: var(--text); font: inherit; font-size: 16px;
   transition: border-color .15s, box-shadow .15s;
 }
 .auth-form .input::placeholder { color: var(--muted); font-size: 14px; }
-.auth-form .input:hover { border-color: #a7b3a0; }
+.auth-form .input:hover { border-color: #a5a8ae; }
 .auth-form .input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px #245b401f; }
 .auth-form .input-error { border-color: var(--critical); }
 .auth-form .input-error:focus { border-color: var(--critical); box-shadow: 0 0 0 3px #b361431a; }
 .auth-form .field-error { margin: 0; color: var(--critical); font-size: 12px; }
 .auth-form .form-error { margin: 0; padding: 12px 14px; border: 1px solid #eccfbe; border-radius: 8px; background: var(--critical-soft); color: var(--critical); font-size: 13px; }
 .auth-form .btn-block { width: 100%; min-height: 48px; margin-top: 6px; font-size: 14px; }
-.auth-form .btn-primary:hover:not(:disabled) { background: #184831; border-color: #184831; }
+.auth-form .btn-primary:hover:not(:disabled) { background: #2a2e36; border-color: #2a2e36; }
 .auth-foot { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--border); text-align: center; line-height: 1.8; }
 .auth-foot .fine { font-size: 13px; }
 .auth-foot .link { padding: 4px 2px; border: 0; background: none; color: var(--accent); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; text-underline-offset: 3px; }
 .auth-foot .link:hover { text-decoration: underline; }
-.auth-shell button:focus-visible { outline: 3px solid #7fae92; outline-offset: 3px; }
+.auth-shell button:focus-visible { outline: 3px solid #8c92a1; outline-offset: 3px; }
 .auth-fine { max-width: 520px; margin: 22px 0 0; text-align: center; font-size: 11px; line-height: 1.6; }
 @media (max-width: 760px) {
   .auth-shell { padding: 28px 16px; }
@@ -2309,11 +2307,16 @@ select.status:hover:not(:disabled) {
   grid-template-columns: 118px minmax(120px, 1fr) 34px 62px;
 }
 
+/* Two columns so four cards sit 2×2 rather than 3 + a stranded one.
+   Below 980px it collapses to a single column. */
 .insights-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 18px;
   align-items: start;
+}
+@media (max-width: 980px) {
+  .insights-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
 /*
@@ -2325,3 +2328,169 @@ select.status:hover:not(:disabled) {
 .channel-dot-tiktok  { background: #9085e9; }
 .channel-dot-amazon  { background: #d55181; }
 .channel-dot-ebay    { background: #3987e5; }
+
+/* ── Dropdown menus ──────────────────────────────────────────────────── */
+.menu-root { position: relative; }
+.menu {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 6px);
+  min-width: 212px;
+  padding: 6px;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  box-shadow: 0 10px 28px #0b0f1a26, 0 2px 6px #0b0f1a14;
+  animation: menu-in 0.12s ease-out;
+}
+.menu-start { left: 0; }
+.menu-end { right: 0; }
+@keyframes menu-in {
+  from { opacity: 0; transform: translateY(-3px); }
+  to   { opacity: 1; transform: none; }
+}
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 8px 9px;
+  background: none;
+  border: 0;
+  border-radius: 7px;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+.menu-item:hover:not(:disabled) { background: var(--surface-sunken); }
+.menu-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.menu-item:disabled { opacity: 0.45; cursor: not-allowed; }
+.menu-item.danger { color: var(--critical); }
+.menu-label {
+  margin: 4px 9px 6px;
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.menu-separator {
+  margin: 5px 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+
+/* ── One button system ───────────────────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 14px;
+  min-height: 34px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+}
+.btn:hover:not(:disabled) { background: var(--surface-sunken); border-color: var(--border-strong); }
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-contrast);
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent);
+  border-color: var(--accent);
+  filter: brightness(1.14);
+}
+.btn-ghost { background: transparent; border-color: transparent; }
+.btn-ghost:hover:not(:disabled) { background: var(--surface-sunken); border-color: transparent; }
+.btn-danger { background: var(--critical-soft); border-color: transparent; color: var(--critical); }
+.btn-danger:hover:not(:disabled) { background: var(--critical); color: #fff; border-color: var(--critical); }
+.btn-sm { padding: 5px 10px; min-height: 28px; font-size: 12px; }
+.btn-block { width: 100%; }
+
+/* Low-emphasis inline action. Still a real hit target. */
+.text-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 2px;
+  background: none;
+  border: 0;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.text-button:hover { color: var(--text); }
+.text-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 5px; }
+.text-button.danger { color: var(--critical); }
+.text-button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.chip:focus-visible,
+.segment:focus-visible,
+.chart-table-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu { animation: none; }
+  .btn, .rail-channel-toggle { transition: none; }
+}
+
+/* Best sellers: one measure, one hue — length carries the comparison. */
+.product-bars { display: grid; gap: 4px; }
+.product-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(70px, 1fr) 30px 58px;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 4px;
+  border-radius: 7px;
+}
+.product-bar:hover { background: var(--surface-sunken); }
+.product-bar-name {
+  font-size: 12.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.product-bar-track {
+  height: 10px;
+  background: var(--surface-sunken);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.product-bar-fill {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  border-radius: 0 4px 4px 0;
+  opacity: 0.82;
+}
+.product-bar-units {
+  text-align: right;
+  font-weight: 600;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.product-bar-revenue {
+  text-align: right;
+  font-size: 11.5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}

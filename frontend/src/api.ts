@@ -54,12 +54,16 @@ export interface OrderQuery {
 }
 
 export interface StatsResponse {
-  totals: { total: number; active: number; archived: number; awaiting: number; synced: number };
-  byChannel: { channel: Channel; label: string; orders: number; units: number }[];
+  totals: {
+    total: number; active: number; archived: number; awaiting: number;
+    synced: number; customers: number; revenue_cents: number; aovCents: number;
+  };
+  byChannel: { channel: Channel; label: string; orders: number; units: number; revenueCents: number }[];
   byStatus: Record<string, number>;
-  daily: { day: string; orders: number }[];
-  topProducts: { sku: string; units: number }[];
-  fulfilment: { shipped: number; late: number };
+  daily: { day: string; orders: number; revenueCents: number }[];
+  topProducts: { sku: string; title: string; units: number; orders: number; revenueCents: number }[];
+  fulfilment: { shipped: number; late: number; on_time: number; onTimeRate: number };
+  inventory: { onHandCents: number; committedCents: number; skusShort: number };
   windowDays: number;
   sampleData: true;
 }
@@ -124,6 +128,8 @@ export const api = {
   actions: () => request<{ actions: ActionRecord[] }>("/actions"),
 
   stats: (days = 30) => request<StatsResponse>(`/stats?days=${days}`),
+
+  /** Formats minor units for display. One place, so rounding never drifts. */
 
   sync: () => request<{
     channels: (ChannelSyncState & { label: string; live: boolean })[];

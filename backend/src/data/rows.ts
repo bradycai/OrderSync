@@ -27,12 +27,12 @@ export const toOrder = (r: OrderRow): Order & { archivedAt: string | null } => (
 
 export interface ProductRow {
   sku: string; title: string; color: string; size: string;
-  starting_stock: number; archived_at: string | null;
+  starting_stock: number; price_cents: number; archived_at: string | null;
 }
 
 export const toProduct = (r: ProductRow): Product => ({
   sku: r.sku, title: r.title, color: r.color, size: r.size,
-  startingStock: r.starting_stock,
+  startingStock: r.starting_stock, priceCents: r.price_cents,
 });
 
 export interface ListingMapRow {

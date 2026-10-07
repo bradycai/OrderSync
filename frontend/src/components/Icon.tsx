@@ -19,7 +19,8 @@
   | "sun"
   | "moon"
   | "monitor"
-  | "trash";
+  | "trash"
+  | "chevron";
 const paths: Record<IconName, string> = {
   overview: "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
   inventory: "m3 7 9-4 9 4v10l-9 4-9-4V7Zm0 0 9 4 9-4M12 11v10M7 5l10 4v5",
@@ -43,6 +44,7 @@ const paths: Record<IconName, string> = {
   moon: "M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z",
   monitor: "M3 4h18v12H3zM8 20h8m-4-4v4",
   trash: "M4 7h16M9 7V4h6v3m-7 0v13h8V7",
+  chevron: "m6 9 6 6 6-6",
 };
 export function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
   return (

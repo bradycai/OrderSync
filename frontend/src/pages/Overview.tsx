@@ -11,6 +11,8 @@ import { ChartCard } from "../components/charts/ChartCard";
 import { ChannelBars } from "../components/charts/ChannelBars";
 import { FulfilmentBar } from "../components/charts/FulfilmentBar";
 import { TrendChart } from "../components/charts/TrendChart";
+import { TopProducts } from "../components/charts/TopProducts";
+import { money } from "../lib/money";
 import { useStore } from "../store";
 import type { View } from "../components/Sidebar";
 
@@ -126,6 +128,24 @@ export function Overview({ onNavigate }: { onNavigate: (v: View) => void }) {
                   onClick={() => onNavigate("attention")} />
       </section>
 
+      <section className="tiles">
+        <StatTile label="Revenue" icon="spark"
+                  value={money(stats?.totals.revenue_cents ?? 0)}
+                  trend={stats?.daily.map((d) => d.revenueCents)}
+                  note="Catalog price × units, excluding canceled" />
+        <StatTile label="Average order" icon="box"
+                  value={money(stats?.totals.aovCents ?? 0)}
+                  note={`${stats?.totals.customers ?? 0} distinct customers`} />
+        <StatTile label="On time" value={`${stats?.fulfilment.onTimeRate ?? 100}%`}
+                  icon="check"
+                  tone={(stats?.fulfilment.onTimeRate ?? 100) < 80 ? "warn" : "ok"}
+                  note={`${stats?.fulfilment.late ?? 0} of ${(stats?.fulfilment.late ?? 0) + (stats?.fulfilment.on_time ?? 0) + (stats?.fulfilment.shipped ?? 0)} past deadline`} />
+        <StatTile label="Stock on hand" icon="inventory"
+                  value={money(stats?.inventory.onHandCents ?? 0, "USD", true)}
+                  tone={(stats?.inventory.skusShort ?? 0) > 0 ? "critical" : "neutral"}
+                  note={`${money(stats?.inventory.committedCents ?? 0, "USD", true)} already committed`} />
+      </section>
+
       <ChartCard
         title="Orders per day"
         subtitle={`Last ${stats?.windowDays ?? 30} days · sample data`}
@@ -156,6 +176,14 @@ export function Overview({ onNavigate }: { onNavigate: (v: View) => void }) {
           table={{ head: ["Channel", "Orders", "Units"],
                    rows: (stats?.byChannel ?? []).map((c) => [c.label, c.orders, c.units]) }}>
           <ChannelBars data={orderedChannels} />
+        </ChartCard>
+
+        <ChartCard
+          title="Best sellers"
+          subtitle="By units, across every channel"
+          table={{ head: ["Product", "Units", "Orders", "Revenue"],
+                   rows: (stats?.topProducts ?? []).map((p) => [p.title, p.units, p.orders, money(p.revenueCents)]) }}>
+          <TopProducts data={stats?.topProducts ?? []} />
         </ChartCard>
 
         <ChartCard

@@ -10,12 +10,12 @@ import { pool, transaction, type Queryable } from "./pool";
 async function insertSeed(tx: Queryable): Promise<void> {
   for (const p of SEED_PRODUCTS) {
     await tx.query(
-      `INSERT INTO products (sku, title, color, size, starting_stock)
-       VALUES ($1,$2,$3,$4,$5)
+      `INSERT INTO products (sku, title, color, size, starting_stock, price_cents)
+       VALUES ($1,$2,$3,$4,$5,$6)
        ON CONFLICT (sku) DO UPDATE SET title = EXCLUDED.title, color = EXCLUDED.color,
          size = EXCLUDED.size, starting_stock = EXCLUDED.starting_stock,
-         archived_at = NULL, updated_at = now()`,
-      [p.sku, p.title, p.color, p.size, p.startingStock],
+         price_cents = EXCLUDED.price_cents, archived_at = NULL, updated_at = now()`,
+      [p.sku, p.title, p.color, p.size, p.startingStock, p.priceCents],
     );
   }
   for (const m of SEED_LISTING_MAPS) {
