@@ -88,11 +88,11 @@ export function Attention() {
   return (
     <div className="page">
       <header className="page-head">
-        <p className="eyebrow">ALERTS</p>
-        <h1>Needs attention</h1>
+        <p className="eyebrow">ACTION CENTER</p>
+        <h1>Action center</h1>
         <p className="sub">
-          Detected by deterministic rules on the server. Messages are AI-drafted,
-          always editable, and never sent.
+          Start with the issues that can affect customers, fulfillment, or stock.
+          Every suggested message is editable and simulated until you approve it.
         </p>
       </header>
 

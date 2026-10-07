@@ -1818,6 +1818,232 @@ p {
 .banner-error { background: var(--critical-soft); border-color: #f2c0bc; color: var(--critical); }
 select.search { appearance: auto; }
 
+/* Queue controls are inputs themselves, not wrappers. Keep the hit areas
+   consistent so filters read as one control group. */
+.orders-panel > .filters {
+  align-items: center;
+  padding: 0 21px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.status-filter {
+  min-height: 34px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 7px 28px 7px 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 12px;
+}
+.status-filter:hover {
+  border-color: var(--border-strong);
+}
+.order-search {
+  flex: 1 1 220px;
+  min-width: 190px;
+  min-height: 34px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 7px 11px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 12px;
+}
+.order-search:hover {
+  border-color: var(--border-strong);
+}
+.order-search:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.order-search::placeholder {
+  color: var(--muted);
+}
+.orders-heading .section-title {
+  margin-bottom: 3px;
+}
+.orders-heading > div:first-child > .fine {
+  margin: 0;
+}
+.orders-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.table td,
+.table th {
+  font-variant-numeric: tabular-nums;
+}
+.orders-table td:nth-child(3),
+.orders-table td:nth-child(4) {
+  max-width: 220px;
+}
+
+@media (max-width: 680px) {
+  .orders-panel > .filters {
+    padding-left: 15px;
+    padding-right: 15px;
+  }
+  .status-filter,
+  .order-search {
+    flex: 1 1 100%;
+  }
+}
+
+/* ── Action-first dashboard ─────────────────────────────────────────── */
+.dashboard-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.start-panel {
+  display: grid;
+  grid-template-columns: minmax(220px, .8fr) minmax(0, 1.7fr);
+  gap: 24px;
+  align-items: stretch;
+  margin: -2px 0 24px;
+  padding: 22px 24px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow);
+}
+.start-panel-intro {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-right: 20px;
+  border-right: 1px solid var(--border);
+}
+.start-panel-intro .section-kicker,
+.dashboard-section-heading .section-kicker {
+  margin-bottom: 7px;
+}
+.start-panel-intro h2,
+.dashboard-section-heading h2 {
+  margin: 0;
+  font-size: 18px;
+  letter-spacing: -.35px;
+}
+.start-panel-intro p:last-child {
+  max-width: 36ch;
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.start-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.start-step {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 10px;
+  align-items: start;
+  min-width: 0;
+  padding: 12px 10px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+}
+.start-step:hover {
+  border-color: var(--border);
+  background: var(--surface-sunken);
+}
+.start-step:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.step-number {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+}
+.step-copy {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.step-copy strong {
+  font-size: 12px;
+  line-height: 1.35;
+}
+.step-copy small {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+.start-step > svg {
+  margin-top: 3px;
+  color: var(--muted);
+}
+.dashboard-section-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 8px 0 12px;
+}
+.dashboard-section-heading .fine {
+  margin-bottom: 2px;
+}
+.performance-tiles {
+  margin-bottom: 23px;
+}
+
+@media (max-width: 1100px) {
+  .start-panel {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .start-panel-intro {
+    padding: 0 0 16px;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .start-panel-intro p:last-child {
+    max-width: 60ch;
+  }
+}
+
+@media (max-width: 680px) {
+  .dashboard-actions {
+    justify-content: flex-start;
+    margin-top: 16px;
+  }
+  .dashboard-actions .btn {
+    flex: 1 1 auto;
+  }
+  .start-panel {
+    margin-top: 0;
+    padding: 17px 16px;
+  }
+  .start-steps {
+    grid-template-columns: 1fr;
+  }
+  .start-step {
+    grid-template-columns: auto 1fr auto;
+    padding: 10px 8px;
+  }
+  .dashboard-section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 3px;
+  }
+}
+
 
 /* Authentication — scoped so dashboard forms retain their existing layout. */
 .auth-shell {

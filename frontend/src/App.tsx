@@ -17,12 +17,12 @@ import { SignUp } from "./pages/SignUp";
 import { StoreProvider, useStore } from "./store";
 
 const titles: Record<View, string> = {
-  overview: "Overview",
-  inventory: "Inventory",
-  intake: "Email intake",
-  attention: "Needs attention",
-  timing: "Demo timer",
-  sync: "Channel sync",
+  overview: "Dashboard",
+  inventory: "Products & inventory",
+  intake: "Add an order",
+  attention: "Action center",
+  timing: "Performance test",
+  sync: "Connections",
   settings: "Settings",
   admin: "Admin",
 };

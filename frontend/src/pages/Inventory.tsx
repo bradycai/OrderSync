@@ -16,12 +16,12 @@ export function Inventory() {
   return (
     <div className="page">
       <header className="page-head">
-        <p className="eyebrow">ONE PRODUCT. EVERY MARKETPLACE.</p>
-        <h1>Inventory, in harmony.</h1>
+        <p className="eyebrow">PRODUCTS & INVENTORY</p>
+        <h1>Products & inventory</h1>
         <p className="sub">
-          Starting stock is never edited by an import. Committed units are
-          recalculated server-side from live orders on every request, so the
-          same notification twice can't double-count.
+          One shared view of what is available across every sales channel. Stock
+          commitments are recalculated from live orders, so duplicate notifications
+          cannot double-count.
         </p>
       </header>
 

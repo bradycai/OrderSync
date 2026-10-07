@@ -22,13 +22,13 @@ export function WarningAssistant() {
     } catch (e) { setError((e as Error).message); }
     finally { setBusy(false); }
   }
-  return <section className="card" aria-label="AI warning assistant">
-    <h2>AI warning assistant</h2>
-    <p>Handle routine overdue warnings in one click. Critical issues, stock shortages, uncertain matches, and items already under review stay with you.</p>
+  return <section className="card" aria-label="Routine update assistant">
+    <h2>Handle routine updates</h2>
+    <p>Prepare routine overdue-order follow-ups in one click. Critical issues, stock shortages, uncertain matches, and items already under review stay with you.</p>
     <p className="fine">Simulated only: prepares and records a customer follow-up. No messages, refunds, stock changes, or fulfillment updates. Handled warnings move to resolved history; order fulfillment stays unchanged.</p>
     {demoMode && <p className="pill pill-demo">Demo mode · prepared messages, no live AI</p>}
     <div className="actions-row">
-      <button className="btn btn-primary" disabled={busy || eligible === 0} onClick={() => void run()}>{busy ? "Handling warnings…" : `Auto-resolve ${eligible} warning${eligible === 1 ? "" : "s"}`}</button>
+      <button className="btn btn-primary" disabled={busy || eligible === 0} onClick={() => void run()}>{busy ? "Preparing updates…" : `Prepare ${eligible} update${eligible === 1 ? "" : "s"}`}</button>
       <span className="fine">{alerts.filter(a => a.severity === "critical").length} critical issue(s) reserved for manual review</span>
     </div>
     {busy && <div className="warning-assistant-loading" role="status" aria-live="polite">

@@ -37,7 +37,7 @@ export function ProductMatchReview() {
 
   return <section aria-label="Product match review">
     {matches.length > 0 && <div className="card">
-      <h2>Confirm product matches</h2>
+      <h2>Review product matches</h2>
       <p className="fine">These order lines do not reserve stock until you confirm a SKU. Check the garment, color, and size. You can choose a different product from the suggestion.</p>
       {matches.map(match => {
         const key = JSON.stringify([match.channel, match.listingTitle]);

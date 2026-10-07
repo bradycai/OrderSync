@@ -13,12 +13,11 @@ export type View =
 
 /** `admin: true` hides the entry unless the signed-in person is an admin. */
 const NAV: { id: View; label: string; admin?: boolean; group: "work" | "manage" }[] = [
-  { id: "overview", label: "Overview", group: "work" },
+  { id: "overview", label: "Dashboard", group: "work" },
   { id: "inventory", label: "Inventory", group: "work" },
-  { id: "intake", label: "Email intake", group: "work" },
-  { id: "attention", label: "Needs attention", group: "work" },
-  { id: "sync", label: "Channel sync", group: "manage" },
-  { id: "timing", label: "Demo timer", group: "manage" },
+  { id: "intake", label: "Add order", group: "work" },
+  { id: "attention", label: "Action center", group: "work" },
+  { id: "sync", label: "Connections", group: "manage" },
   { id: "settings", label: "Settings", group: "manage" },
   { id: "admin", label: "Admin", admin: true, group: "manage" },
 ];
@@ -118,6 +117,8 @@ export function Sidebar({
               <MenuItem icon={<Icon name="reset" size={15} />}
                         onClick={() => { onReset(); close(); }}>Reset demo data</MenuItem>
             )}
+            <MenuItem icon={<Icon name="timing" size={15} />}
+                      onClick={() => { onNavigate("timing"); close(); }}>Performance test</MenuItem>
             <MenuSeparator />
             <MenuItem danger icon={<Icon name="arrow" size={15} />}
                       onClick={() => { void signOut(); close(); }}>Sign out</MenuItem>
@@ -126,15 +127,15 @@ export function Sidebar({
       </Menu>
 
       <nav id="sidebar-navigation" aria-label="Main navigation">
-        <p className="nav-label">Workspace</p>
+        <p className="nav-label">Daily work</p>
         <ul className="nav">{renderNav("work")}</ul>
-        <p className="nav-label">Manage</p>
+        <p className="nav-label">Workspace</p>
         <ul className="nav">{renderNav("manage")}</ul>
       </nav>
 
       <div className="sidebar-channels">
         <p className="nav-label">
-          Your channels <span>{CHANNELS.length}</span>
+          Sales channels <span>{CHANNELS.length}</span>
         </p>
         {CHANNELS.map((c) => {
           const figures = stats?.byChannel.find((x) => x.channel === c);
@@ -161,14 +162,14 @@ export function Sidebar({
                   <div><dt>Units</dt><dd>{figures?.units ?? 0}</dd></div>
                   <div><dt>Revenue</dt><dd>{money(figures?.revenueCents ?? 0, "USD", true)}</dd></div>
                   <button className="rail-channel-link" onClick={() => onNavigate("sync")}>
-                    Sync settings <Icon name="arrow" size={12} />
+                    Connection settings <Icon name="arrow" size={12} />
                   </button>
                 </dl>
               )}
             </div>
           );
         })}
-        <p className="channel-caption">Sample channels · no live connections</p>
+        <p className="channel-caption">Sample connections · no live accounts</p>
       </div>
 
       <div className="sidebar-foot">

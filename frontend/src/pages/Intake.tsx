@@ -71,22 +71,22 @@ export function Intake({ onNavigate }: { onNavigate: (v: View) => void }) {
   return (
     <div className="page">
       <header className="page-head">
-        <p className="eyebrow">FROM INBOX TO IN CONTROL</p>
-        <h1>Import an order email</h1>
+        <p className="eyebrow">ADD ORDER</p>
+        <h1>Add an order</h1>
         <p className="sub">
-          Paste a marketplace notification. Extraction and SKU suggestions are
-          AI-assisted; duplicate detection, deadlines, and stock math are
-          deterministic and run on the server.
+          Paste a marketplace notification and review what OrderSync found before
+          it becomes part of your order queue.
         </p>
       </header>
 
       <div className="intake-layout">
         <section className="card">
           <label className="form-label" htmlFor="order-email">
-            Order notification
+            Paste an order email
           </label>
           <p className="fine">
-            Start with a sample, or paste an email from your marketplace.
+            Start with a sample, or paste an email from Shopify, TikTok Shop,
+            Amazon, or eBay.
           </p>
           <div className="samples">
             {SAMPLE_EMAILS.map((s) => (
@@ -101,7 +101,7 @@ export function Intake({ onNavigate }: { onNavigate: (v: View) => void }) {
                   setResult(null);
                 }}
               >
-                Load sample: {s.label}
+                Try sample: {s.label}
               </button>
             ))}
           </div>
@@ -127,7 +127,7 @@ export function Intake({ onNavigate }: { onNavigate: (v: View) => void }) {
               disabled={!email.trim() || busy}
               onClick={parse}
             >
-              {busy ? "Extracting…" : "Extract order details"}
+              {busy ? "Reading order…" : "Review order details"}
             </button>
             {error && (
               <span className="error" role="alert">
@@ -139,10 +139,10 @@ export function Intake({ onNavigate }: { onNavigate: (v: View) => void }) {
                 {result}
                 <div className="actions-row">
                   <button className="btn" onClick={() => onNavigate("overview")}>
-                    View orders <Icon name="arrow" size={16} />
+                    View order queue <Icon name="arrow" size={16} />
                   </button>
                   <button className="btn" onClick={() => onNavigate("attention")}>
-                    Inspect attention queue
+                    Open action center
                   </button>
                 </div>
               </div>

@@ -101,46 +101,100 @@ export function Overview({ onNavigate }: { onNavigate: (v: View) => void }) {
     <div className="page overview-page">
       <header className="page-head head-with-action">
         <div>
-          <p className="eyebrow">Overview</p>
-          <h1>Operations overview</h1>
-          <p className="sub">Orders, inventory, and alerts across every channel.</p>
+          <p className="eyebrow">YOUR WORKSPACE</p>
+          <h1>Today at a glance</h1>
+          <p className="sub">
+            {alerts.length > 0
+              ? `${alerts.length} item${alerts.length === 1 ? "" : "s"} need your attention before you ship.`
+              : "Your orders, stock, and sales channels are in good shape."}
+          </p>
         </div>
-        <button className="btn btn-primary" onClick={() => onNavigate("intake")}>
-          <Icon name="mail" size={15} /> Import an email
-        </button>
+        <div className="dashboard-actions">
+          <button className="btn" onClick={() => onNavigate("attention")}>
+            <Icon name="attention" size={15} /> Review action center
+          </button>
+          <button className="btn btn-primary" onClick={() => onNavigate("intake")}>
+            <Icon name="mail" size={15} /> Add an order
+          </button>
+        </div>
       </header>
 
+      <section className="start-panel" aria-labelledby="start-panel-title">
+        <div className="start-panel-intro">
+          <p className="section-kicker">START HERE</p>
+          <h2 id="start-panel-title">{alerts.length > 0 ? "Keep orders moving" : "Your queue is clear"}</h2>
+          <p>
+            {alerts.length > 0
+              ? "Resolve customer-impacting issues first, then use the rest of the workspace to keep inventory and orders aligned."
+              : "Use these shortcuts to bring in orders, check stock, or review your connections."}
+          </p>
+        </div>
+        <div className="start-steps">
+          <button className="start-step" onClick={() => onNavigate("attention")}>
+            <span className="step-number">1</span>
+            <span className="step-copy">
+              <strong>{alerts.length > 0 ? `Resolve ${alerts.length} active issue${alerts.length === 1 ? "" : "s"}` : "Review action center"}</strong>
+              <small>Shortages, late shipments, and customer-impacting work</small>
+            </span>
+            <Icon name="arrow" size={15} />
+          </button>
+          <button className="start-step" onClick={() => onNavigate("inventory")}>
+            <span className="step-number">2</span>
+            <span className="step-copy">
+              <strong>Check products & inventory</strong>
+              <small>See what is available and confirm product matches</small>
+            </span>
+            <Icon name="arrow" size={15} />
+          </button>
+          <button className="start-step" onClick={() => onNavigate("intake")}>
+            <span className="step-number">3</span>
+            <span className="step-copy">
+              <strong>Add an order</strong>
+              <small>Paste a marketplace email and review it before saving</small>
+            </span>
+            <Icon name="arrow" size={15} />
+          </button>
+        </div>
+      </section>
+
       <section className="tiles">
-        <StatTile label="Orders shown" value={stats?.totals.active ?? orderFiltered}
+        <StatTile label="Active orders" value={stats?.totals.active ?? orderFiltered}
                   icon="box" trend={stats?.daily.map((d) => d.orders)}
-                  note={`${stats?.totals.synced ?? 0} from sync · ${stats?.totals.archived ?? 0} archived`} />
+                  note={`${stats?.totals.synced ?? 0} synced · ${stats?.totals.archived ?? 0} archived`} />
         <StatTile label="Awaiting shipment" value={stats?.totals.awaiting ?? 0}
                   icon="mail" tone={(stats?.totals.awaiting ?? 0) > 0 ? "warn" : "neutral"}
                   note={`${stats?.fulfilment.late ?? 0} past their deadline`} />
-        <StatTile label="Products running low" icon="inventory"
+        <StatTile label="Low-stock products" icon="inventory"
                   value={inventory.filter((r) => r.isLow || r.isShort).length}
                   tone={inventory.some((r) => r.isShort) ? "critical" : "warn"}
                   note={shortage ? `${shortage.sku} is short` : "Available stock is healthy"}
                   onClick={() => onNavigate("inventory")} />
-        <StatTile label="Needs attention" value={alerts.length} icon="attention"
+        <StatTile label="Action needed" value={alerts.length} icon="attention"
                   tone={alerts.length ? "critical" : "ok"}
-                  note={alerts.length ? "Shortages and overdue orders" : "All clear"}
+                  note={alerts.length ? "Review before shipping" : "All clear"}
                   onClick={() => onNavigate("attention")} />
       </section>
 
-      <section className="tiles">
-        <StatTile label="Revenue" icon="spark"
+      <div className="dashboard-section-heading">
+        <div>
+          <p className="section-kicker">PERFORMANCE</p>
+          <h2>Business snapshot</h2>
+        </div>
+        <span className="fine">Across every sales channel</span>
+      </div>
+      <section className="tiles performance-tiles">
+        <StatTile label="Sales revenue" icon="spark"
                   value={money(stats?.totals.revenue_cents ?? 0)}
                   trend={stats?.daily.map((d) => d.revenueCents)}
                   note="Catalog price × units, excluding canceled" />
-        <StatTile label="Average order" icon="box"
+        <StatTile label="Average order value" icon="box"
                   value={money(stats?.totals.aovCents ?? 0)}
                   note={`${stats?.totals.customers ?? 0} distinct customers`} />
-        <StatTile label="On time" value={`${stats?.fulfilment.onTimeRate ?? 100}%`}
+        <StatTile label="Shipped on time" value={`${stats?.fulfilment.onTimeRate ?? 100}%`}
                   icon="check"
                   tone={(stats?.fulfilment.onTimeRate ?? 100) < 80 ? "warn" : "ok"}
                   note={`${stats?.fulfilment.late ?? 0} of ${(stats?.fulfilment.late ?? 0) + (stats?.fulfilment.on_time ?? 0) + (stats?.fulfilment.shipped ?? 0)} past deadline`} />
-        <StatTile label="Stock on hand" icon="inventory"
+        <StatTile label="Inventory value" icon="inventory"
                   value={money(stats?.inventory.onHandCents ?? 0, "USD", true)}
                   tone={(stats?.inventory.skusShort ?? 0) > 0 ? "critical" : "neutral"}
                   note={`${money(stats?.inventory.committedCents ?? 0, "USD", true)} already committed`} />
@@ -197,7 +251,10 @@ export function Overview({ onNavigate }: { onNavigate: (v: View) => void }) {
 
       <section className="orders-panel">
         <div className="orders-heading">
-          <h2 className="section-title">Your orders <span className="count-label">{orderFiltered}</span></h2>
+          <div>
+            <h2 className="section-title">Order queue <span className="count-label">{orderFiltered}</span></h2>
+            <p className="fine">Filter by channel, status, or customer to find the next order to work.</p>
+          </div>
           <div className="filters">
             <button className="text-button" disabled={busy} onClick={archiveCompleted}>
               <Icon name="archive" size={14} /> Archive completed
@@ -252,9 +309,9 @@ export function Overview({ onNavigate }: { onNavigate: (v: View) => void }) {
                          checked={selected.length > 0 && selected.length === orders.length}
                          onChange={selectAllVisible} />
                 </th>
-                <th>Order ID</th><th>Customer</th><th>Product / listing</th>
-                <th className="num">Qty</th><th>Channel</th><th>Placed</th>
-                <th>Ship by</th><th>Status</th><th>Source</th>
+                <th>Order ID</th><th>Customer</th><th>Item</th>
+                <th className="num">Units</th><th>Channel</th><th>Placed</th>
+                <th>Ship-by date</th><th>Status</th><th>Added via</th>
               </tr>
             </thead>
             <tbody>
