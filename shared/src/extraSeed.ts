@@ -1,3 +1,4 @@
+import { orderKey } from "./orders";
 import type { Channel, ListingMap, Order, OrderStatus } from "./types";
 
 /** Additional synthetic orders. Stable identities make loading them repeatable. */
@@ -35,7 +36,7 @@ export const EXTRA_ORDERS: Order[] = scenarios.map(([sku, quantity, deadline], i
   const status: OrderStatus = i < 20 ? "awaiting_shipment" : i < 24 ? "shipped" : i < 28 ? "delivered" : "canceled";
   const placedAt = date(Math.min(deadline - 72, -4 - i));
   return {
-    key: `${channel}:${channelOrderId}`, channel, channelOrderId,
+    key: orderKey(channel, channelOrderId), channel, channelOrderId,
     customerName: customers[i], customerEmail: `${customers[i].toLowerCase().replaceAll(" ", ".")}@example.com`,
     placedAt, shipBy: date(deadline), status, source: "seed", revisions: [placedAt],
     lines: [{ listingTitle: titles[sku][i % 4], sku, quantity, matchStatus: "matched" }],

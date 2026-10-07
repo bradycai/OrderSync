@@ -1,4 +1,4 @@
-import type { ExtractedOrder, ListingMap, Order, OrderLine } from "./types";
+import type { ListingMap, Order, OrderLine, OrderStatus } from "./types";
 
 /** Identity is channel + marketplace order id. Nothing else. */
 export const orderKey = (channel: string, channelOrderId: string) =>
@@ -32,44 +32,42 @@ export function resolveLine(
   );
   if (!hit) return { sku: null, matchStatus: "unmatched" };
   if (hit.status === "confirmed") return { sku: hit.sku, matchStatus: "matched" };
+  // A rejected suggestion is worse than no suggestion: it was actively judged
+  // wrong, so the line goes back to unmatched rather than re-offering it.
+  if (hit.status === "rejected") return { sku: null, matchStatus: "unmatched" };
   return { sku: null, matchStatus: "pending_review" };
-}
-
-export function toOrder(extracted: ExtractedOrder, maps: ListingMap[]): Order {
-  const placedAt = extracted.placedAt;
-  return {
-    key: orderKey(extracted.channel, extracted.channelOrderId),
-    channel: extracted.channel,
-    channelOrderId: extracted.channelOrderId,
-    customerName: extracted.customerName,
-    customerEmail: extracted.customerEmail,
-    placedAt,
-    shipBy: extracted.shipBy ?? defaultShipBy(placedAt),
-    status: extracted.status,
-    source: "email_import",
-    revisions: [new Date().toISOString()],
-    lines: extracted.lines.map((l) => ({
-      listingTitle: l.listingTitle,
-      quantity: l.quantity,
-      ...resolveLine(extracted.channel, l.listingTitle, maps),
-    })),
-  };
 }
 
 export type ImportOutcome = { orders: Order[]; result: "created" | "updated" };
 
 /**
+ * An order as a notification describes it. `status` is optional because most
+ * marketplace emails say nothing about fulfilment — that is different from
+ * asserting the order is unshipped, and the two must not be conflated.
+ */
+export type IncomingOrder = Omit<Order, "status"> & { status?: OrderStatus };
+
+/**
  * Upsert by key: a repeated notification revises the existing order in place
  * rather than creating a second one.
+ *
+ * A notification that does not state a status leaves the stored one alone.
+ * Without that rule a re-sent email would move a shipped order back to
+ * `awaiting_shipment`, which silently re-commits stock that already left the
+ * building — the exact double-count this app exists to prevent.
  */
-export function upsertOrder(orders: Order[], incoming: Order): ImportOutcome {
+export function upsertOrder(orders: Order[], incoming: IncomingOrder): ImportOutcome {
   const idx = orders.findIndex((o) => o.key === incoming.key);
-  if (idx === -1) return { orders: [incoming, ...orders], result: "created" };
+  if (idx === -1) {
+    const created: Order = { ...incoming, status: incoming.status ?? "awaiting_shipment" };
+    return { orders: [created, ...orders], result: "created" };
+  }
 
   const existing = orders[idx];
   const merged: Order = {
     ...existing,
     ...incoming,
+    status: incoming.status ?? existing.status,
     source: existing.source,
     revisions: [...existing.revisions, ...incoming.revisions],
   };

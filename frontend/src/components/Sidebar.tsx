@@ -1,14 +1,21 @@
 import { useAuth } from "../auth/AuthProvider";
 import { useStore } from "../store";
-import { CHANNELS, CHANNEL_LABELS } from "@orderwatch/shared";
+import { CHANNELS, CHANNEL_LABELS, ROLE_LABELS } from "@orderwatch/shared";
 import { Icon } from "./Icon";
 import "./Sidebar.css";
-export type View = "overview" | "inventory" | "intake" | "attention";
-const NAV: { id: View; label: string }[] = [
-  { id: "overview", label: "Overview" },
-  { id: "inventory", label: "Inventory" },
-  { id: "intake", label: "Email intake" },
-  { id: "attention", label: "Needs attention" },
+export type View =
+  | "overview" | "inventory" | "intake" | "attention"
+  | "sync" | "timing" | "settings" | "admin";
+/** `admin: true` hides the entry unless the signed-in person is an admin. */
+const NAV: { id: View; label: string; admin?: boolean; group: "work" | "manage" }[] = [
+  { id: "overview", label: "Overview", group: "work" },
+  { id: "inventory", label: "Inventory", group: "work" },
+  { id: "intake", label: "Email intake", group: "work" },
+  { id: "attention", label: "Needs attention", group: "work" },
+  { id: "sync", label: "Channel sync", group: "manage" },
+  { id: "timing", label: "Demo timer", group: "manage" },
+  { id: "settings", label: "Settings", group: "manage" },
+  { id: "admin", label: "Admin", admin: true, group: "manage" },
 ];
 export function Sidebar({
   view,
@@ -24,7 +31,8 @@ export function Sidebar({
   onReset: () => void;
 }) {
   const { alerts } = useStore();
-  const { signOut } = useAuth();
+  const { signOut, user, can, preferences, setPreferences } = useAuth();
+  const visible = NAV.filter((item) => !item.admin || can("admin"));
   return (
     <aside className={`sidebar${collapsed ? " sidebar-collapsed" : ""}`}>
       <button className="sidebar-toggle" onClick={onToggle}
@@ -64,7 +72,7 @@ export function Sidebar({
       <nav id="sidebar-navigation" aria-label="Main navigation">
         <p className="nav-label">WORKSPACE</p>
         <ul className="nav">
-          {NAV.map((item) => (
+          {visible.filter((i) => i.group === "work").map((item) => (
             <li key={item.id}>
               <button
                 className={`nav-item ${view === item.id ? "active" : ""}`}
@@ -78,6 +86,23 @@ export function Sidebar({
                 {item.id === "attention" && alerts.length > 0 && (
                   <span className="nav-count">{alerts.length}</span>
                 )}
+              </button>
+            </li>
+          ))}
+        </ul>
+        <p className="nav-label">MANAGE</p>
+        <ul className="nav">
+          {visible.filter((i) => i.group === "manage").map((item) => (
+            <li key={item.id}>
+              <button
+                className={`nav-item ${view === item.id ? "active" : ""}`}
+                title={item.label}
+                aria-label={item.label}
+                aria-current={view === item.id ? "page" : undefined}
+                onClick={() => onNavigate(item.id)}
+              >
+                <Icon name={item.id} />
+                <span className="nav-item-label">{item.label}</span>
               </button>
             </li>
           ))}
@@ -105,19 +130,41 @@ export function Sidebar({
         <p className="channel-caption">Sample channels · no live connections</p>
       </div>
       <div className="sidebar-foot">
-        <button className="reset-button" title="Reset demo" aria-label="Reset demo" onClick={onReset}>
-          <Icon name="reset" size={16} />
-          <span className="sidebar-action-label">Reset demo</span>
+        <button
+          className="reset-button"
+          title={`Theme: ${preferences.theme}`}
+          aria-label={`Switch theme (currently ${preferences.theme})`}
+          onClick={() => {
+            // Cycle system → light → dark so every option is one click away.
+            const next = preferences.theme === "system" ? "light"
+              : preferences.theme === "light" ? "dark" : "system";
+            void setPreferences({ theme: next });
+          }}
+        >
+          <Icon name={preferences.theme === "dark" ? "moon"
+            : preferences.theme === "light" ? "sun" : "monitor"} size={16} />
+          <span className="sidebar-action-label">
+            {preferences.theme === "system" ? "System theme"
+              : preferences.theme === "light" ? "Light theme" : "Dark theme"}
+          </span>
         </button>
+        {can("admin") && (
+          <button className="reset-button" title="Reset demo" aria-label="Reset demo" onClick={onReset}>
+            <Icon name="reset" size={16} />
+            <span className="sidebar-action-label">Reset demo</span>
+          </button>
+        )}
         <button className="reset-button" title="Sign out" aria-label="Sign out" onClick={() => void signOut()}>
           <Icon name="arrow" size={16} />
           <span className="sidebar-action-label">Sign out</span>
         </button>
         <div className="profile">
-          <span className="profile-avatar">SS</span>
+          <span className="profile-avatar">
+            {(user?.name ?? "?").split(" ").map((p) => p[0]).slice(0, 2).join("").toUpperCase()}
+          </span>
           <div>
-            <strong>Studio Supply</strong>
-            <span>Demo workspace</span>
+            <strong>{user?.name ?? "Signed out"}</strong>
+            <span>{user ? ROLE_LABELS[user.role] : ""}</span>
           </div>
           <span className="profile-dot" />
         </div>

@@ -20,24 +20,35 @@ function shortageAlerts(products: Product[], orders: Order[]): Alert[] {
     .map((s) => {
       const product = products.find((p) => p.sku === s.sku)!;
       const short = Math.abs(s.available);
-      const channels = s.contributingOrderKeys
-        .map((k) => orders.find((o) => o.key === k)!)
-        .map((o) => CHANNEL_LABELS[o.channel]);
+      const contributing = s.contributingOrderKeys
+        .map((k) => orders.find((o) => o.key === k))
+        .filter((o): o is Order => o !== undefined);
+      const channels = contributing.map((o) => CHANNEL_LABELS[o.channel]);
+      const blame = lastPlaced(contributing);
       return {
         id: `shortage:${s.sku}`,
         kind: "insufficient_inventory",
         severity: "critical",
         title: `${short} unit${short === 1 ? "" : "s"} short — ${product.title} ${product.color} / ${product.size}`,
-        explanation:
-          `${channels.join(", ")} sold ${s.committed} units of ${s.sku} but only ` +
-          `${s.startingStock} are in stock. ${short} unit${short === 1 ? "" : "s"} cannot be fulfilled.`,
+        explanation: channels.length
+          ? `${channels.join(", ")} sold ${s.committed} units of ${s.sku} but only ` +
+            `${s.startingStock} are in stock. ${short} unit${short === 1 ? "" : "s"} cannot be fulfilled.`
+          : `${s.sku} is ${short} unit${short === 1 ? "" : "s"} below zero with no open orders ` +
+            `against it. The stock count itself is wrong — correct it.`,
         calculation: s,
         relatedOrderKeys: s.contributingOrderKeys,
-        suggestedAction: {
-          type: "message_customer",
-          orderKey: lastPlaced(orders, s.contributingOrderKeys),
-          label: "Draft a delay message for the most recent order",
-        },
+        suggestedAction: blame
+          ? {
+              type: "message_customer",
+              orderKey: blame.key,
+              label: "Draft a delay message for the most recent order",
+            }
+          : {
+              type: "adjust_inventory",
+              sku: s.sku,
+              delta: short,
+              label: `Correct the stock count for ${s.sku}`,
+            },
       } satisfies Alert;
     });
 }
@@ -64,11 +75,12 @@ function overdueAlerts(orders: Order[], now: Date): Alert[] {
     });
 }
 
-/** Most recently placed order is the fairest one to bump. */
-function lastPlaced(orders: Order[], keys: string[]): string {
-  return keys
-    .map((k) => orders.find((o) => o.key === k)!)
-    .sort((a, b) => +new Date(b.placedAt) - +new Date(a.placedAt))[0].key;
+/**
+ * Most recently placed order is the fairest one to bump. Undefined when a
+ * shortage has no open orders behind it, which means the count is simply wrong.
+ */
+function lastPlaced(orders: Order[]): Order | undefined {
+  return [...orders].sort((a, b) => +new Date(b.placedAt) - +new Date(a.placedAt))[0];
 }
 
 export const evidenceLine = (s: InventorySnapshot) =>

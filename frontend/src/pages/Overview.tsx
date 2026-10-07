@@ -1,11 +1,14 @@
-import { useEffect, useState } from "react";
-import { CHANNELS, CHANNEL_LABELS, type OrderStatus } from "@orderwatch/shared";
-import { ChannelBadge } from "../components/ChannelBadge";
-import { StatTile } from "../components/StatTile";
-import { Icon } from "../components/Icon";
-import type { View } from "../components/Sidebar";
+import { useState } from "react";
+import {
+  CHANNELS, CHANNEL_LABELS, type Channel, type OrderStatus,
+} from "@orderwatch/shared";
 import { api } from "../api";
+import { useAuth } from "../auth/AuthProvider";
+import { ChannelBadge } from "../components/ChannelBadge";
+import { Icon } from "../components/Icon";
+import { StatTile } from "../components/StatTile";
 import { useStore } from "../store";
+import type { View } from "../components/Sidebar";
 
 const STATUS_LABEL: Record<OrderStatus, string> = {
   awaiting_shipment: "Awaiting shipment",
@@ -14,372 +17,252 @@ const STATUS_LABEL: Record<OrderStatus, string> = {
   canceled: "Canceled",
 };
 
+const SOURCE_LABEL: Record<string, string> = {
+  seed: "Sample", email_import: "Email", sync: "Synced", manual: "Manual",
+};
+
 const fmtDate = (iso: string) =>
-  new Date(iso).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
-  });
+  new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 
 export function Overview({ onNavigate }: { onNavigate: (v: View) => void }) {
   const {
-    orders,
-    inventory,
-    alerts,
-    channelFilter,
-    setChannelFilter,
-    search,
-    setSearch,
+    orders, orderFiltered, inventory, alerts, stats, loading,
+    filters, setFilters, page, setPage, pageSize,
+    selected, toggleSelected, clearSelected, selectAllVisible, refresh,
   } = useStore();
-  const [status, setStatus] = useState("all");
+  const { can } = useAuth();
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState("");
 
-  // `orders` is filtered server-side by channel + search, so the channel
-  // breakdown needs its own unfiltered read to stay meaningful while a chip
-  // is active.
-  const [channelTotals, setChannelTotals] = useState<Record<string, number>>(
-    {},
-  );
-  useEffect(() => {
-    let cancelled = false;
-    void api
-      .orders({})
-      .then(({ orders: all }) => {
-        if (cancelled) return;
-        const counts: Record<string, number> = {};
-        for (const o of all) counts[o.channel] = (counts[o.channel] ?? 0) + 1;
-        setChannelTotals(counts);
-      })
-      .catch(() => {
-        // The store already surfaces API failures; the breakdown stays empty.
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [orders]);
-  const totalOrders = Object.values(channelTotals).reduce((a, b) => a + b, 0);
-
-  const awaiting = orders.filter((o) => o.status === "awaiting_shipment").length;
-  const low = inventory.filter((r) => r.isLow || r.isShort).length;
   const shortage = inventory.find((r) => r.isShort);
-  // Deadlines are evaluated server-side; reuse the alert set rather than
-  // re-deriving "overdue" from a client clock.
   const overdueKeys = new Set(
-    alerts
-      .filter((a) => a.kind === "overdue_shipment")
-      .flatMap((a) => a.relatedOrderKeys),
-  );
-  const filtered = orders.filter((o) => status === "all" || o.status === status);
+    alerts.filter((a) => a.kind === "overdue_shipment").flatMap((a) => a.relatedOrderKeys));
+  const pages = Math.max(1, Math.ceil(orderFiltered / pageSize));
+
+  async function bulk(action: "archive" | "unarchive" | "delete") {
+    if (!selected.length) return;
+    if (action === "delete" &&
+        !window.confirm(`Permanently delete ${selected.length} order(s)? This cannot be undone.`)) return;
+    setBusy(true);
+    try {
+      const result = action === "archive" ? await api.archiveOrders(selected)
+        : action === "unarchive" ? await api.unarchiveOrders(selected)
+        : await api.deleteOrders(selected);
+      setNotice("archived" in result ? `Archived ${result.archived} order(s).`
+        : "restored" in result ? `Restored ${result.restored} order(s).`
+        : `Deleted ${result.deleted} order(s).`);
+      clearSelected();
+      await refresh();
+    } catch (e) { setNotice((e as Error).message); }
+    finally { setBusy(false); }
+  }
+
+  async function archiveCompleted() {
+    setBusy(true);
+    try {
+      const { keys, olderThanDays } = await api.archiveCandidates();
+      if (!keys.length) { setNotice(`Nothing finished is older than ${olderThanDays} days.`); return; }
+      if (!window.confirm(`Archive ${keys.length} completed order(s) older than ${olderThanDays} days?`)) return;
+      const { archived } = await api.archiveOrders(keys);
+      setNotice(`Archived ${archived} completed order(s).`);
+      await refresh();
+    } catch (e) { setNotice((e as Error).message); }
+    finally { setBusy(false); }
+  }
+
+  async function changeStatus(key: string, status: OrderStatus) {
+    setBusy(true);
+    try { await api.setOrderStatus(key, status); await refresh(); }
+    catch (e) { setNotice((e as Error).message); }
+    finally { setBusy(false); }
+  }
 
   return (
     <div className="page overview-page">
       <header className="page-head head-with-action">
         <div>
-          <p className="eyebrow">OVERVIEW</p>
+          <p className="eyebrow">Overview</p>
           <h1>Operations overview</h1>
-          <p className="sub">Orders, inventory, and alerts.</p>
+          <p className="sub">Orders, inventory, and alerts across every channel.</p>
         </div>
         <button className="btn btn-primary" onClick={() => onNavigate("intake")}>
-          <Icon name="intake" size={17} />
-          Import an email
-          <Icon name="arrow" size={16} />
+          <Icon name="mail" size={15} /> Import an email
         </button>
       </header>
-      <section className="tiles" aria-label="Operations summary">
-        <StatTile
-          label="Orders shown"
-          value={orders.length}
-          note={
-            channelFilter === "all" && !search.trim()
-              ? "Across 4 sales channels"
-              : "Matching your current filters"
-          }
-          icon="box"
-        />
-        <StatTile
-          label="Awaiting shipment"
-          value={awaiting}
-          tone={awaiting ? "warn" : "neutral"}
-          note="Awaiting fulfillment"
-          icon="intake"
-        />
-        <StatTile
-          label="Products running low"
-          value={low}
-          tone={low ? "warn" : "neutral"}
-          note="Available stock below 3 units"
-          icon="inventory"
-        />
-        <StatTile
-          label="Needs attention"
-          value={alerts.length}
-          tone={alerts.length ? "critical" : "neutral"}
-          note={alerts.length ? "Requires review" : "No active alerts"}
-          icon="attention"
-        />
+
+      <section className="tiles">
+        <StatTile label="Orders shown" value={stats?.totals.active ?? orderFiltered}
+                  note={`${stats?.totals.synced ?? 0} from sync · ${stats?.totals.archived ?? 0} archived`} />
+        <StatTile label="Awaiting shipment" value={stats?.totals.awaiting ?? 0}
+                  tone={(stats?.totals.awaiting ?? 0) > 0 ? "warn" : "neutral"}
+                  note={`${stats?.fulfilment.late ?? 0} past their deadline`} />
+        <StatTile label="Products running low" value={inventory.filter((r) => r.isLow || r.isShort).length}
+                  tone={inventory.some((r) => r.isShort) ? "critical" : "warn"}
+                  note={shortage ? `${shortage.sku} is short` : "Available stock is healthy"} />
+        <StatTile label="Needs attention" value={alerts.length}
+                  tone={alerts.length ? "critical" : "neutral"}
+                  note={alerts.length ? "Shortages and overdue orders" : "All clear"} />
       </section>
+
       <div className="insights-grid">
-        <section className="focus-card">
-          <div className="focus-copy">
-            <span className="section-kicker">
-              <span className="attention-dot" />
-              INVENTORY STATUS
-            </span>
-            <h2>
-              {shortage
-                ? "Stock shortage"
-                : "Inventory is available."}
-            </h2>
-            <p>
-              {shortage ? (
-                <>
-                  {shortage.title}, {shortage.color} / {shortage.size} has{" "}
-                  <strong>{shortage.committed} units committed</strong> across{" "}
-                  {shortage.contributingOrderKeys.length} orders, with only{" "}
-                  {shortage.startingStock} in stock.
-                </>
-              ) : (
-                "No inventory shortages right now. Check your attention queue for upcoming fulfillment tasks."
-              )}
+        {shortage && (
+          <section className="focus-card">
+            <p className="section-kicker">Inventory status</p>
+            <h2 className="section-title">Stock shortage</h2>
+            <p className="focus-copy">
+              {shortage.title}, {shortage.color} / {shortage.size} has{" "}
+              <strong>{shortage.committed} units committed</strong> across{" "}
+              {shortage.contributingOrderKeys.length} orders, with only {shortage.startingStock} in stock.
             </p>
-            <button
-              className="text-button"
-              onClick={() => onNavigate(shortage ? "inventory" : "attention")}
-            >
-              {shortage ? "Review shortage" : "Review next steps"}
-              <Icon name="arrow" size={17} />
+            <button className="text-button" onClick={() => onNavigate("attention")}>
+              Review shortage <Icon name="arrow" size={14} />
             </button>
-          </div>
-          <div className="stock-visual">
-            <div className="garment" aria-hidden="true">
-              <svg viewBox="0 0 120 120" fill="none">
-                <path
-                  d="m42 30-20 9-15 36 20 9 12-23v45h43V61l12 23 19-9-15-36-20-9c0-23-36-23-36 0Z"
-                  fill="#2c3d33"
-                  stroke="#17271f"
-                  strokeWidth="2"
-                />
-                <path
-                  d="M42 30q18 24 36 0M49 36v22m22-22v22M46 79h29l6 15H40l6-15Z"
-                  stroke="#718174"
-                  strokeWidth="2"
-                />
-                <path
-                  d="M49 29c0-14 22-14 22 0"
-                  stroke="#718174"
-                  strokeWidth="3"
-                />
-              </svg>
-            </div>
-            {shortage && (
-              <span className="shortage-label">
-                {Math.abs(shortage.available)} unit
-                {shortage.available < -1 ? "s" : ""} short
-              </span>
-            )}
-            <span className="stock-caption">
-              {shortage?.sku ?? "INVENTORY IN BALANCE"}
-            </span>
-          </div>
-        </section>
+          </section>
+        )}
+
         <section className="channel-card">
-          <div className="section-title">
-            <h2>Orders by channel</h2>
-            <span className="fine">Sample data</span>
+          <div className="orders-heading">
+            <h2 className="section-title">Orders by channel</h2>
+            <span className="sample-label">Sample data</span>
           </div>
-          {CHANNELS.map((c) => {
-            const count = channelTotals[c] ?? 0;
+          {(stats?.byChannel ?? []).map((c) => {
+            const max = Math.max(...(stats?.byChannel ?? []).map((x) => x.orders), 1);
             return (
-              <button
-                key={c}
-                className="channel-row"
-                onClick={() => setChannelFilter(channelFilter === c ? "all" : c)}
-                aria-pressed={channelFilter === c}
-              >
-                <ChannelBadge channel={c} />
-                <span className="channel-meter">
-                  <span
-                    className={`meter-${c}`}
-                    style={{
-                      width: `${totalOrders ? (count / totalOrders) * 100 : 0}%`,
-                    }}
-                  />
+              <div className="channel-row" key={c.channel}>
+                <span>{c.label}</span>
+                <span className="channel-meter" aria-hidden="true">
+                  <span style={{ width: `${(c.orders / max) * 100}%` }} />
                 </span>
-                <strong>{String(count).padStart(2, "0")}</strong>
-                <span className="fine">orders</span>
-              </button>
+                <span className="num">{c.orders}</span>
+                <span className="count-label">orders</span>
+              </div>
             );
           })}
         </section>
       </div>
-      <section className="orders-panel" aria-label="Orders">
+
+      <section className="orders-panel">
         <div className="orders-heading">
-          <div>
-            <h2>
-              Your orders <span className="count-label">{totalOrders}</span>
-            </h2>
-            <p>A single home for every sale.</p>
-          </div>
-          <span className="sample-label">
-            <span />
-            SAMPLE DATA
-          </span>
-        </div>
-        <div className="toolbar">
+          <h2 className="section-title">Your orders <span className="count-label">{orderFiltered}</span></h2>
           <div className="filters">
-            <button
-              className={channelFilter === "all" ? "chip active" : "chip"}
-              onClick={() => setChannelFilter("all")}
-            >
-              All channels <span>{totalOrders}</span>
+            <button className="text-button" disabled={busy} onClick={archiveCompleted}>
+              <Icon name="archive" size={14} /> Archive completed
             </button>
-            {CHANNELS.map((c) => (
-              <button
-                key={c}
-                className={channelFilter === c ? "chip active" : "chip"}
-                onClick={() => setChannelFilter(c)}
-              >
-                {CHANNEL_LABELS[c]}
-              </button>
-            ))}
           </div>
-          <label className="status-filter">
-            <span className="sr-only">Filter by fulfillment status</span>
-            <select value={status} onChange={(e) => setStatus(e.target.value)}>
-              <option value="all">All statuses</option>
-              {Object.entries(STATUS_LABEL).map(([key, label]) => (
-                <option key={key} value={key}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </label>
         </div>
-        <label className="order-search">
-          <Icon name="search" size={17} />
-          <input
-            placeholder="Search orders, customers, or products..."
-            aria-label="Search orders, customers, or products"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-          {search && (
-            <button onClick={() => setSearch("")} aria-label="Clear search">
-              ×
-            </button>
-          )}
-          <span>{filtered.length} orders</span>
-        </label>
+
+        <div className="filters">
+          <button className={filters.channel === "all" ? "chip active" : "chip"}
+                  onClick={() => setFilters({ channel: "all" })}>All channels</button>
+          {CHANNELS.map((c: Channel) => (
+            <button key={c} className={filters.channel === c ? "chip active" : "chip"}
+                    onClick={() => setFilters({ channel: c })}>{CHANNEL_LABELS[c]}</button>
+          ))}
+          <select className="status-filter" value={filters.status}
+                  onChange={(e) => setFilters({ status: e.target.value as OrderStatus | "all" })}>
+            <option value="all">All statuses</option>
+            {Object.entries(STATUS_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+          </select>
+          <select className="status-filter" value={filters.include}
+                  onChange={(e) => setFilters({ include: e.target.value as OrderFiltersInclude })}>
+            <option value="active">Active</option>
+            <option value="archived">Archived</option>
+            <option value="all">Active + archived</option>
+          </select>
+          <input className="order-search" placeholder="Search orders, customers, or products…"
+                 value={filters.q} onChange={(e) => setFilters({ q: e.target.value })} />
+        </div>
+
+        {selected.length > 0 && (
+          <div className="bulk-bar" role="status">
+            <span>{selected.length} selected</span>
+            {filters.include === "archived"
+              ? <button className="btn" disabled={busy} onClick={() => bulk("unarchive")}>Restore</button>
+              : <button className="btn" disabled={busy} onClick={() => bulk("archive")}>Archive</button>}
+            {can("admin") && (
+              <button className="btn btn-danger" disabled={busy} onClick={() => bulk("delete")}>
+                Delete permanently
+              </button>
+            )}
+            <button className="text-button" onClick={clearSelected}>Clear</button>
+          </div>
+        )}
+        {notice && <p className="fine" role="status">{notice}</p>}
+
         <div className="table-scroll">
           <table className="table orders-table">
             <thead>
               <tr>
-                <th>Order ID</th>
-                <th>Customer</th>
-                <th>Product / listing</th>
-                <th className="num">Qty</th>
-                <th>Channel</th>
-                <th>Placed</th>
-                <th>Ship by</th>
-                <th>Status</th>
+                <th className="select-cell">
+                  <input type="checkbox" aria-label="Select all orders on this page"
+                         checked={selected.length > 0 && selected.length === orders.length}
+                         onChange={selectAllVisible} />
+                </th>
+                <th>Order ID</th><th>Customer</th><th>Product / listing</th>
+                <th className="num">Qty</th><th>Channel</th><th>Placed</th>
+                <th>Ship by</th><th>Status</th><th>Source</th>
               </tr>
             </thead>
             <tbody>
-              {filtered.map((o) =>
-                o.lines.map((line, i) => {
-                  const overdue = overdueKeys.has(o.key);
-                  return (
-                    <tr key={`${o.key}-${i}`}>
-                      <td className="mono order-id">
-                        {i === 0 ? `#${o.channelOrderId}` : ""}
-                      </td>
-                      <td>
-                        {i === 0 && (
-                          <span className="customer-cell">
-                            <span className={`customer-avatar avatar-${o.channel}`}>
-                              {o.customerName
-                                .split(" ")
-                                .map((n) => n[0])
-                                .join("")}
-                            </span>
-                            {o.customerName}
-                          </span>
-                        )}
-                      </td>
-                      <td>
-                        <div className="product-title" title={line.listingTitle}>
-                          {line.listingTitle}
+              {orders.map((o) => {
+                const units = o.lines.reduce((n, l) => n + l.quantity, 0);
+                return (
+                  <tr key={o.key} className={selected.includes(o.key) ? "row-selected" : undefined}>
+                    <td className="select-cell">
+                      <input type="checkbox" aria-label={`Select order ${o.channelOrderId}`}
+                             checked={selected.includes(o.key)} onChange={() => toggleSelected(o.key)} />
+                    </td>
+                    <td className="mono order-id">#{o.channelOrderId}</td>
+                    <td className="customer-cell">{o.customerName}</td>
+                    <td>
+                      {o.lines.map((l, i) => (
+                        <div key={i}>
+                          <span className="product-title">{l.listingTitle}</span>
+                          {l.matchStatus !== "matched" && <span className="pill pill-warn">match pending</span>}
                         </div>
-                        <span className="fine">
-                          {line.matchStatus === "matched"
-                            ? line.sku
-                            : "Product match pending review"}
-                        </span>
-                      </td>
-                      <td className="num">{line.quantity}</td>
-                      <td>{i === 0 && <ChannelBadge channel={o.channel} />}</td>
-                      <td className="date-cell">{fmtDate(o.placedAt)}</td>
-                      <td className={overdue ? "overdue date-cell" : "date-cell"}>
-                        {fmtDate(o.shipBy)}
-                        {overdue && <span className="deadline-note">Overdue</span>}
-                      </td>
-                      <td>
-                        <span className={`status status-${o.status}`}>
-                          {STATUS_LABEL[o.status]}
-                        </span>
-                      </td>
-                    </tr>
-                  );
-                }),
-              )}
-              {filtered.length === 0 && (
-                <tr>
-                  <td colSpan={8} className="empty">
-                    <Icon name="search" />
-                    <p>No orders match these filters.</p>
-                    <button
-                      className="text-button"
-                      onClick={() => {
-                        setSearch("");
-                        setStatus("all");
-                        setChannelFilter("all");
-                      }}
-                    >
-                      Clear filters
-                    </button>
-                  </td>
-                </tr>
+                      ))}
+                    </td>
+                    <td className="num">{units}</td>
+                    <td><ChannelBadge channel={o.channel} /></td>
+                    <td className="date-cell">{fmtDate(o.placedAt)}</td>
+                    <td className={overdueKeys.has(o.key) ? "date-cell overdue" : "date-cell"}>
+                      {fmtDate(o.shipBy)}
+                    </td>
+                    <td>
+                      <select className={`status status-${o.status}`} value={o.status}
+                              disabled={busy}
+                              aria-label={`Status for order ${o.channelOrderId}`}
+                              onChange={(e) => changeStatus(o.key, e.target.value as OrderStatus)}>
+                        {Object.entries(STATUS_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                      </select>
+                    </td>
+                    <td className="fine">{SOURCE_LABEL[o.source] ?? o.source}</td>
+                  </tr>
+                );
+              })}
+              {!loading && orders.length === 0 && (
+                <tr><td colSpan={10} className="empty">No orders match that filter.</td></tr>
               )}
             </tbody>
           </table>
         </div>
+
         <div className="table-footer">
-          <span>
-            Showing {filtered.length} of {totalOrders} orders
+          <span className="fine">
+            Showing {orders.length} of {orderFiltered}
+            {filters.include === "archived" ? " archived" : ""} order(s)
           </span>
-          <span>
-            <Icon name="check" size={14} />
-            Duplicates are matched by channel + order ID
-          </span>
+          {pages > 1 && (
+            <span className="pager">
+              <button className="btn" disabled={page === 0} onClick={() => setPage(page - 1)}>Previous</button>
+              <span className="fine">Page {page + 1} of {pages}</span>
+              <button className="btn" disabled={page + 1 >= pages} onClick={() => setPage(page + 1)}>Next</button>
+            </span>
+          )}
         </div>
       </section>
-      <div className="flow-strip">
-        <span>
-          <Icon name="spark" size={17} />
-          <strong>Meet your new workflow</strong>
-        </span>
-        <button onClick={() => onNavigate("intake")}>
-          <b>1</b>Import an email
-        </button>
-        <Icon name="arrow" size={14} />
-        <button onClick={() => onNavigate("attention")}>
-          <b>2</b>Inspect an issue
-        </button>
-        <Icon name="arrow" size={14} />
-        <button onClick={() => onNavigate("attention")}>
-          <b>3</b>Review &amp; approve
-        </button>
-        <span className="fine">You're always in control.</span>
-      </div>
     </div>
   );
 }
+
+type OrderFiltersInclude = "active" | "archived" | "all";

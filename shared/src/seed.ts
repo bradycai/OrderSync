@@ -1,4 +1,5 @@
 import { EXTRA_ORDERS, EXTRA_LISTING_MAPS } from "./extraSeed";
+import { orderKey } from "./orders";
 import type { ListingMap, Order, Product } from "./types";
 
 /**
@@ -45,7 +46,9 @@ for (const mapping of EXTRA_LISTING_MAPS) {
 
 const order = (o: Omit<Order, "key" | "revisions"> & { revisions?: string[] }): Order => ({
   ...o,
-  key: `${o.channel}:${o.channelOrderId}`,
+  // Built with the same function the import path uses, so a seeded order and
+  // an imported one can never disagree about what counts as the same order.
+  key: orderKey(o.channel, o.channelOrderId),
   revisions: o.revisions ?? [o.placedAt],
 });
 

@@ -59,7 +59,8 @@ export interface Order {
   shipBy: string; // ISO — deterministic deadline
   status: OrderStatus;
   lines: OrderLine[];
-  source: "seed" | "email_import";
+  /** How the order got here. Drives the badge in the orders table. */
+  source: "seed" | "email_import" | "sync" | "manual";
   /** ISO timestamps of every notification that touched this order. */
   revisions: string[];
 }
@@ -240,4 +241,106 @@ export interface DemoStatus {
   model: string;
   /** Every mutating endpoint is simulated; nothing leaves this machine. */
   simulated: true;
+}
+
+/* ------------------------------------------------------------------ *
+ * Roles, settings, sync, and archiving.
+ * ------------------------------------------------------------------ */
+
+/** One shared workspace. Roles decide what you may change, not what you see. */
+export type UserRole = "owner" | "admin" | "staff";
+
+export const ROLE_LABELS: Record<UserRole, string> = {
+  owner: "Owner",
+  admin: "Admin",
+  staff: "Staff",
+};
+
+/** Ranked so a check is a comparison rather than a list of equality tests. */
+export const ROLE_RANK: Record<UserRole, number> = { staff: 1, admin: 2, owner: 3 };
+
+export const atLeast = (role: UserRole, minimum: UserRole) =>
+  ROLE_RANK[role] >= ROLE_RANK[minimum];
+
+export interface PublicUser {
+  id: string;
+  email: string;
+  name: string;
+  role: UserRole;
+  disabledAt?: string | null;
+  lastSeenAt?: string | null;
+  createdAt?: string;
+}
+
+/** Workspace-wide knobs. Admin-editable; they change how the rules behave. */
+export interface WorkspaceSettings {
+  /** Available stock at or below this reads as "running low". */
+  lowStockThreshold: number;
+  /** Business days added when a notification states no ship-by date. */
+  defaultShipByBusinessDays: number;
+  /** A suggested SKU at or above this is pre-filled; below it needs a human. */
+  autoAcceptConfidence: number;
+  /** Minutes between automatic sync passes. 0 disables the scheduler. */
+  syncIntervalMinutes: number;
+  /** Completed orders older than this many days can be bulk-archived. */
+  archiveAfterDays: number;
+  workspaceName: string;
+  currency: string;
+}
+
+export const DEFAULT_SETTINGS: WorkspaceSettings = {
+  lowStockThreshold: 2,
+  defaultShipByBusinessDays: 2,
+  autoAcceptConfidence: 0.9,
+  syncIntervalMinutes: 15,
+  archiveAfterDays: 30,
+  workspaceName: "Studio Supply",
+  currency: "USD",
+};
+
+/** Per-person UI choices. Never affects shared data. */
+export interface UserPreferences {
+  theme: "system" | "light" | "dark";
+  density: "comfortable" | "compact";
+  defaultChannel: Channel | null;
+}
+
+export const DEFAULT_PREFERENCES: UserPreferences = {
+  theme: "system",
+  density: "comfortable",
+  defaultChannel: null,
+};
+
+export type SyncStatus = "idle" | "running" | "ok" | "error" | "disabled";
+
+export interface ChannelSyncState {
+  channel: Channel;
+  enabled: boolean;
+  cursor: string | null;
+  lastRunAt: string | null;
+  lastStatus: SyncStatus | null;
+  lastError: string | null;
+  consecutiveFailures: number;
+}
+
+export interface SyncRun {
+  id: number;
+  channel: Channel;
+  trigger: "manual" | "scheduled" | "startup";
+  status: "running" | "ok" | "error";
+  created: number;
+  updated: number;
+  skipped: number;
+  error: string | null;
+  startedAt: string;
+  finishedAt: string | null;
+}
+
+export interface AuditEntry {
+  id: number;
+  actorEmail: string | null;
+  action: string;
+  target: string | null;
+  detail: unknown;
+  createdAt: string;
 }

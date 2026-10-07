@@ -18,17 +18,19 @@ export function ProductMatchReview() {
   }, []);
   useEffect(() => { void load().catch(e => setError(e.message)); }, [load, inventory]);
 
-  async function confirm(match: Match, sku: string) {
+  async function review(path: "confirm" | "reject", match: Match, sku?: string) {
     setBusy(true); setError(""); setNotice("");
     try {
-      const response = await fetch("/api/inventory/matches/confirm", {
+      const response = await fetch(`/api/inventory/matches/${path}`, {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ channel: match.channel, listingTitle: match.listingTitle, sku }),
+        body: JSON.stringify({ channel: match.channel, listingTitle: match.listingTitle, ...(sku ? { sku } : {}) }),
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error ?? "Could not confirm match.");
+      if (!response.ok) throw new Error(result.error ?? "Could not save your decision.");
       await Promise.all([load(), refresh()]);
-      setNotice(`Confirmed ${sku} for ${result.updatedLines} order line(s). Inventory and alerts have been recalculated.`);
+      setNotice(path === "confirm"
+        ? `Confirmed ${sku} for ${result.updatedLines} order line(s). Inventory and alerts have been recalculated.`
+        : `Marked as not a match. ${result.clearedLines} order line(s) stay unreserved, and this suggestion will not be offered again.`);
     } catch (e) { setError((e as Error).message); }
     finally { setBusy(false); }
   }
@@ -50,7 +52,10 @@ export function ProductMatchReview() {
               {inventory.map(p => <option key={p.sku} value={p.sku}>{p.title} · {p.color} / {p.size} ({p.sku})</option>)}
             </select>
           </label>
-          <button className="btn btn-primary" disabled={busy || !selected} onClick={() => void confirm(match, selected)}>{busy ? "Saving…" : "Confirm match and recalculate"}</button>
+          <div className="actions-row">
+            <button className="btn btn-primary" disabled={busy || !selected} onClick={() => void review("confirm", match, selected)}>{busy ? "Saving…" : "Confirm match and recalculate"}</button>
+            {match.suggestedSku && <button className="btn btn-ghost" disabled={busy} onClick={() => void review("reject", match)}>Not a match</button>}
+          </div>
         </div>;
       })}
     </div>}

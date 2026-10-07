@@ -13,7 +13,9 @@
     "dev:api": "npm run dev -w backend",
     "build": "npm run build -w frontend",
     "preview": "npm run preview -w frontend",
-    "typecheck": "npm run typecheck -w shared && npm run typecheck -w backend && npm run typecheck -w frontend"
+    "typecheck": "npm run typecheck -w shared && npm run typecheck -w backend && npm run typecheck -w frontend",
+    "test": "npm run test -w backend",
+    "migrate": "npm run migrate -w backend"
   },
   "devDependencies": {
     "concurrently": "^9.2.0",

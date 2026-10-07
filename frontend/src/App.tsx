@@ -7,6 +7,11 @@ import { Attention } from "./pages/Attention";
 import { Intake } from "./pages/Intake";
 import { Inventory } from "./pages/Inventory";
 import { Overview } from "./pages/Overview";
+import { Timing } from "./pages/Timing";
+import { Sync } from "./pages/Sync";
+import { Settings } from "./pages/Settings";
+import { Admin } from "./pages/Admin";
+import { ThemeController } from "./theme";
 import { SignIn } from "./pages/SignIn";
 import { SignUp } from "./pages/SignUp";
 import { StoreProvider, useStore } from "./store";
@@ -16,6 +21,10 @@ const titles: Record<View, string> = {
   inventory: "Inventory",
   intake: "Email intake",
   attention: "Needs attention",
+  timing: "Demo timer",
+  sync: "Channel sync",
+  settings: "Settings",
+  admin: "Admin",
 };
 export function App() {
   const { status } = useAuth();
@@ -30,7 +39,12 @@ export function App() {
     );
   }
 
-  return <StoreProvider><Dashboard /></StoreProvider>;
+  return (
+    <StoreProvider>
+      <ThemeController />
+      <Dashboard />
+    </StoreProvider>
+  );
 }
 
 function Dashboard() {
@@ -45,6 +59,7 @@ function Dashboard() {
     return next;
   });
   const { resetDemo, demoMode, loading, error } = useStore();
+  const { can, user } = useAuth();
   const [resetKey, setResetKey] = useState(0);
   const [notice, setNotice] = useState("");
   const now = DEMO_NOW;
@@ -83,7 +98,7 @@ function Dashboard() {
           <div className="topbar-right">
             <span className="demo-indicator">
               <span />
-              Demo workspace
+              {user ? `${user.name} · ${user.role}` : "Demo workspace"}
             </span>
             <span className="topbar-date">
               <Icon name="calendar" size={15} />
@@ -103,6 +118,12 @@ function Dashboard() {
             {view === "intake" && <Intake onNavigate={navigate} />}
             {view === "attention" && <Attention />}
             {view === "inventory" && <Inventory />}
+            {view === "timing" && <Timing />}
+            {view === "sync" && <Sync />}
+            {view === "settings" && <Settings />}
+            {view === "admin" && (can("admin")
+              ? <Admin />
+              : <p className="empty">Admin access is required for this page.</p>)}
           </div>
         )}
         <footer className="app-footer">
